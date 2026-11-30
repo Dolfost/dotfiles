@@ -16,7 +16,7 @@
 			# the claude bot, ~/.local/state/lchat-claude/key.pub
 			"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKPMVpN4lygTqz5Z1V7T+UtifJijRb7jcWwFrHcnFbWk lchat-claude"
 			# ruslana
-			"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOldenntn1BuoqGBpOw6GtEGoG5aCG8+M65MjdttdsRu mouse"
+			"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOpqZ9KmYM/9qWtOt2XSJ9GlCy9rw9+owysPrWN21G3m ruslana-lchat"
 		];
 		admins = [
 			"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN39JLlSkaHxZ6EjJmxU5NFNGFnDOJnCkQd3ouIWLkwB vladyslav@loq"
