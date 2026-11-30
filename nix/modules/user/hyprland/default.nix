@@ -135,6 +135,23 @@ in
 			Install.WantedBy = [ "graphical-session.target" ];
 		};
 
+		# Keeps other X servers off Hyprland's display number, see the script.
+		# DISPLAY comes from the session environment uwsm exports to systemd.
+		systemd.user.services.x11-display-guard = {
+			Unit = {
+				Description = "Hold the abstract socket of Hyprland's X display";
+				After = [ "graphical-session.target" ];
+				PartOf = [ "graphical-session.target" ];
+			};
+			Service = {
+				ExecStart = pkgs.writers.writePython3 "x11-display-guard" {
+					doCheck = false;
+				} (builtins.readFile ./x11-display-guard.py);
+				Restart = "on-failure";
+			};
+			Install.WantedBy = [ "graphical-session.target" ];
+		};
+
 		# One waybar instance per monitor so a bar can be hidden per output
 		# (SIGUSR1 toggles a whole waybar process). waybar_output.sh pins the
 		# shared config to %i; autostart.lua starts an instance per monitor and

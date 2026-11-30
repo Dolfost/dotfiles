@@ -34,7 +34,10 @@ in
 		privateKeyFile = config.sops.secrets."wg_skypulse/loq_key".path;
 		peers = [
 			{
-				publicKey = "WOi3aHI/B3VQ1yRQQ5giOGs3+OsaCqFNA2IJALujACQ=";
+				# jet2 (192.168.144.30) on the first SkyPulse pair. The board was
+				# replaced on 2026-11-26 (the old one's NVMe died): new key, same
+				# addresses; the old key was WOi3aHI/B3VQ1yRQQ5giOGs3+OsaCqFNA2IJALujACQ=.
+				publicKey = "Dyz296844awZlAn8ElnlOFdrNaL6xcRr8Cz9x/3y4QY=";
 				allowedIPs = [ "10.144.0.2/32" ];
 				endpoint = "192.168.144.2:${toString wg_port}";
 				persistentKeepalive = 2; # the ground unit forwards our uplink only while we keep talking to it (2026-11-18: 15 s left it dead most of the time)
