@@ -27,6 +27,13 @@
 			HostName = "192.168.144.245";
 			User = "jetson";
 		};
+		"jet4" = {
+			# the Orin Nano Super booted from its microSD (Jetson Linux R39.2.1 via
+			# the ISO, 2026-11-30): the jet2 board on its own addresses while the
+			# NVMe install is kept; also 192.168.145.8 for the cameras
+			HostName = "192.168.144.40";
+			User = "jetson";
+		};
 		"jet_default" = {
 			HostName = "192.168.144.222";
 			User = "jetson";

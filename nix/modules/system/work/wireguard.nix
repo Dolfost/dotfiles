@@ -52,6 +52,15 @@ in
 				endpoint = "192.168.144.2:${toString wg_port}";
 				persistentKeepalive = 2;
 			}
+			{
+				# jet4 (192.168.144.40): the jet2 board booted from its microSD
+				# (Jetson Linux R39.2.1 from the ISO, 2026-11-30), kept apart from the
+				# NVMe install's identity while both exist; ssh alias jet4.
+				publicKey = "YSmshhDIRnkaT2FXYf/ON67cMo4O336iLNMkUbQGH24=";
+				allowedIPs = [ "10.144.0.4/32" ];
+				endpoint = "192.168.144.2:${toString wg_port}";
+				persistentKeepalive = 2;
+			}
 		];
 	};
 }
