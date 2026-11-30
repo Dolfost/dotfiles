@@ -11,6 +11,15 @@
 # it over HTTPS with a certificate of its own, which only loopback sees, so
 # serve does not check it. The service itself is made in the admin console;
 # the serve config lives in tailscaled's state, so each oneshot is idempotent.
+#
+# The node is also a peer relay (tailscale.com/kb/1591/peer-relays): devices
+# behind a hard NAT (loq in the dorm) that cannot hole-punch to each other
+# forward their WireGuard packets through UDP 40000 here instead of DERP.
+# The home router forwards that port to this phone, and the Alpine host's
+# nftables opens it (pmos/etc/nftables.d/60_tissot.nft). Who may use it is a
+# grant in the admin console:
+#   { "src": ["autogroup:member"], "dst": ["tag:dtissot"],
+#     "app": { "tailscale.com/cap/relay": [] } }
 { config, lib, ... }:
 
 let
@@ -36,6 +45,7 @@ in
 	services.tailscale = {
 		enable = true;
 		openFirewall = true;
+		extraSetFlags = [ "--relay-server-port=40000" ];
 	};
 
 	systemd.services = lib.mkMerge [
