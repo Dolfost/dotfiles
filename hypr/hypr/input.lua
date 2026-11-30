@@ -49,7 +49,7 @@ local l = 'SUPER + '
 --   SUPER + Y              -> toggle waybar on focused monitor (SHIFT: all)
 --   SUPER + Z              -> pedal mode menu (pedal-mode: desktop / app / game profile)
 --   SUPER + SHIFT + B      -> refresh rate menu for the focused monitor (refresh_rate.sh)
---   SUPER + T              -> LAN chat overlay toggle (hypr/lchat.lua)
+--   SUPER + T              -> LAN chat overlay toggle (SHIFT: hide now; hypr/lchat.lua)
 --   SUPER + .              -> stickpile popup (modules/user/stickpile)
 --   SUPER+CTRL+SHIFT+ALT+M -> exit hyprland (double press to confirm)
 --

@@ -17,7 +17,9 @@
 #
 # Admin keys get /kick /ban /op /mute and friends. An empty whitelist means
 # the room is open to whoever can reach the port; fill it to lock the room
-# to known keys.
+# to known keys. The claude bot connects with a key of its own, generated on
+# first start (~/.local/state/lchat-claude/key.pub): it has to be on the list
+# too, and again if that state directory is ever wiped.
 { config, lib, pkgs, ... }:
 
 let
@@ -29,13 +31,25 @@ let
 	hostKey = "${stateDir}/host_key";
 	motd = pkgs.writeText "ssh-chat-motd" cfg.motd;
 	admins = pkgs.writeText "ssh-chat-admins" (lib.concatLines cfg.admins);
-	whitelist = pkgs.writeText "ssh-chat-whitelist" (lib.concatLines cfg.whitelist);
+	# The admins go on the list whether or not they were put there: a whitelist
+	# that forgets the admin key locks the owner out of his own room.
+	whitelist = pkgs.writeText "ssh-chat-whitelist"
+		(lib.concatLines (lib.unique (cfg.whitelist ++ cfg.admins)));
+
+	# "discreet" is for a screen other people can see: the popup says "lchat"
+	# and nothing else (no nick, no text), leaves at the low-urgency timeout,
+	# replaces the one before it instead of stacking, and is transient, so the
+	# notification history keeps nothing either.
+	notifyArgs =
+		if cfg.notify == "discreet"
+		then "-u low -e -h string:x-canonical-private-synchronous:lchat -- lchat"
+		else ''-t 5000 -- "$nick" "$msg"'';
 
 	# Follows the room history in the journal (wheel can read it) and raises a
 	# notification per message from anyone but me, unless the overlay
 	# (hypr/lchat.lua) is focused. Private messages never enter the room
 	# history, so only public ones notify.
-	notify = pkgs.writeShellScript "lchat-notify" ''
+	notify =pkgs.writeShellScript "lchat-notify" ''
 		${pkgs.systemd}/bin/journalctl -u ssh-chat -f -n 0 -o cat |
 		while IFS= read -r line; do
 			# Room history lines are "[2026-10-28 09:50:04] <rest>"; the server's
@@ -50,7 +64,7 @@ let
 			focused=$(${config.programs.hyprland.package}/bin/hyprctl activewindow -j 2>/dev/null |
 				${pkgs.jq}/bin/jq -r .class)
 			[ "$focused" = lchat ] && continue
-			${pkgs.libnotify}/bin/notify-send -a lchat -t 5000 -- "$nick" "$msg"
+			${pkgs.libnotify}/bin/notify-send -a lchat ${notifyArgs}
 		done
 	'';
 
@@ -137,7 +151,15 @@ in
 		whitelist = lib.mkOption {
 			type = lib.types.listOf lib.types.str;
 			default = [ ];
-			description = "If non-empty, only these public keys may connect.";
+			description = "If non-empty, only these public keys (and the admins) may connect.";
+		};
+		notify = lib.mkOption {
+			type = lib.types.enum [ "full" "discreet" "off" ];
+			default = "full";
+			description = ''
+				Notification per incoming message: "full" shows the nick and the
+				text, "discreet" a bare "lchat" that leaves no history, "off" none.
+			'';
 		};
 		nick = lib.mkOption {
 			type = lib.types.str;
@@ -273,7 +295,7 @@ in
 		];
 
 		home-manager.users.${user}.systemd.user.services = {
-			lchat-notify = lib.mkIf config.dotfiles.graphical {
+			lchat-notify = lib.mkIf (config.dotfiles.graphical && cfg.notify != "off") {
 				Unit = {
 					Description = "Notifications for new LAN chat messages";
 					After = [ "graphical-session.target" ];

@@ -7,6 +7,9 @@
 -- focus, visible but unfocused -> focus, focused -> hide. Hidden means parked
 -- on a special workspace that nothing ever opens, so the session (and the
 -- scrollback, which the main wezterm config turns off) survives.
+--
+-- SUPER + SHIFT + T hides it from any state in one press: the cycle above
+-- takes two when the chat is visible but something else has the focus.
 local CLASS = 'lchat'
 local PARK = 'special:lchat'
 local W, H = 520, 320
@@ -49,6 +52,27 @@ local function spawn()
 		.. " || notify-send lchat \"not installed on this host\"'")
 end
 
+-- Park the window. `here` is the workspace it leaves: if the chat had the
+-- focus, the focus goes back to that workspace's previous window.
+local function hide(win, here)
+	local t = target(win)
+	local focused = win.active
+	if win.pinned then hl.dispatch(hl.dsp.window.pin({ window = t })) end -- pinned refuses to move
+	hl.dispatch(hl.dsp.window.move({ workspace = PARK, window = t, silent = true }))
+	if not focused then return end
+	-- silent keeps focus on the parked window; give it back
+	local back = here.last_window
+	if back and back.address ~= win.address then
+		hl.dispatch(hl.dsp.focus({ window = target(back) }))
+	end
+end
+
+function lchat_hide()
+	local win = hl.get_windows({ class = CLASS })[1]
+	if not win or (win.workspace and win.workspace.name == PARK) then return end
+	hide(win, hl.get_active_special_workspace() or hl.get_active_workspace())
+end
+
 function lchat_toggle()
 	local win = hl.get_windows({ class = CLASS })[1]
 	if not win then return spawn() end
@@ -73,16 +97,11 @@ function lchat_toggle()
 		place(win, mon)
 		hl.dispatch(hl.dsp.focus({ window = t }))
 	elseif win.active then
-		if win.pinned then hl.dispatch(hl.dsp.window.pin({ window = t })) end
-		hl.dispatch(hl.dsp.window.move({ workspace = PARK, window = t, silent = true }))
-		-- silent keeps focus on the parked window; give it back
-		local back = here.last_window
-		if back and back.address ~= win.address then
-			hl.dispatch(hl.dsp.focus({ window = target(back) }))
-		end
+		hide(win, here)
 	else
 		hl.dispatch(hl.dsp.focus({ window = t }))
 	end
 end
 
 hl.bind('SUPER + T', lchat_toggle)
+hl.bind('SUPER + SHIFT + T', lchat_hide)
