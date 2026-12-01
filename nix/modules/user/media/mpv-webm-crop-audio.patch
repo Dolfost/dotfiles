@@ -1,0 +1,282 @@
+diff -ruN a/src/CropPage.moon b/src/CropPage.moon
+--- a/src/CropPage.moon
++++ b/src/CropPage.moon
+@@ -1,3 +1,24 @@
++-- Parses "W:H" into a width / height ratio, nil when it is not one.
++parse_aspect = (text) ->
++	w, h = text\match("^%s*([%d.]+)%s*[:/x]%s*([%d.]+)%s*$")
++	w, h = w and tonumber(w), h and tonumber(h)
++	return w / h if w and h and w > 0 and h > 0
++	nil
++
++-- Pulls `moved` towards `anchor` until the box between the two has the given
++-- width / height ratio, so the result never leaves the box they spanned.
++fit_aspect = (anchor, moved, ratio) ->
++	dx, dy = moved.x - anchor.x, moved.y - anchor.y
++	w, h = math.abs(dx), math.abs(dy)
++	if w > h * ratio
++		w = math.floor(h * ratio + 0.5)
++	else
++		h = math.floor(w / ratio + 0.5)
++	{
++		x: anchor.x + (dx < 0 and -w or w),
++		y: anchor.y + (dy < 0 and -h or h)
++	}
++
+ class CropPage extends Page
+ 	new: (callback, region) =>
+ 		@pointA = VideoPoint!
+@@ -6,8 +27,24 @@
+ 			"1": self\setPointA
+ 			"2": self\setPointB
+ 			"r": self\reset
++			"a": self\cycleAspect
++			"w": self\fitWidth
+ 			"ESC": self\cancel
+ 			"ENTER": self\finish
++		-- Entry 1 is the free crop; @aspect indexes the ratio in use.
++		@aspects = {{label: "free"}}
++		for text in options.crop_aspects\gmatch("[^,%s]+")
++			ratio = parse_aspect(text)
++			table.insert(@aspects, {label: text, ratio: ratio}) if ratio
++		@aspect = 1
++		preferred = parse_aspect(options.crop_aspect)
++		if preferred
++			for i, aspect in ipairs @aspects
++				@aspect = i if aspect.ratio == preferred
++			if @aspect == 1
++				table.insert(@aspects, {label: options.crop_aspect, ratio: preferred})
++				@aspect = #@aspects
++		@onDragMove = self\dragMove
+ 		self\reset!
+ 		@callback = callback
+ 		-- If we have a region, set point A and B from it
+@@ -23,13 +60,48 @@
+ 		@pointA\set_from_screen(xa, ya)
+ 		{x: xb, y: yb} = dimensions.bottom_right
+ 		@pointB\set_from_screen(xb, yb)
++		@moved = nil
++		@fitted = nil
++
++		if @visible
++			self\draw!
+ 
++	cycleAspect: =>
++		@aspect = @aspect % #@aspects + 1
+ 		if @visible
+ 			self\draw!
+ 
++	-- The two corners of the crop: points A and B as they were set, or, with
++	-- an aspect ratio locked, the largest box of that ratio they hold. The
++	-- point set last gives way and the other one stays where it is; before
++	-- either is set (after a reset or on a region from an earlier crop) the
++	-- box is centred between them. A box that was dragged is already of the
++	-- ratio in @fitted and is taken as it is.
++	corners: =>
++		a, b = VideoPoint!, VideoPoint!
++		a.x, a.y, b.x, b.y = @pointA.x, @pointA.y, @pointB.x, @pointB.y
++		ratio = @aspects[@aspect].ratio
++		return a, b unless ratio and @fitted != @aspect
++		if @moved == "A"
++			fitted = fit_aspect(b, a, ratio)
++			a.x, a.y = fitted.x, fitted.y
++		elseif @moved == "B"
++			fitted = fit_aspect(a, b, ratio)
++			b.x, b.y = fitted.x, fitted.y
++		else
++			x, y = math.min(a.x, b.x), math.min(a.y, b.y)
++			w, h = math.abs(a.x - b.x), math.abs(a.y - b.y)
++			size = fit_aspect({x: 0, y: 0}, {x: w, y: h}, ratio)
++			a.x = x + math.floor((w - size.x) / 2)
++			a.y = y + math.floor((h - size.y) / 2)
++			b.x, b.y = a.x + size.x, a.y + size.y
++		return a, b
++
+ 	setPointA: =>
+ 		posX, posY = mp.get_mouse_pos()
+ 		@pointA\set_from_screen(posX, posY)
++		@moved = "A"
++		@fitted = nil
+ 		if @visible
+ 			-- No need to clear, as we draw the entire OSD (also it causes flickering)
+ 			self\draw!
+@@ -37,22 +109,106 @@
+ 	setPointB: =>
+ 		posX, posY = mp.get_mouse_pos()
+ 		@pointB\set_from_screen(posX, posY)
++		@moved = "B"
++		@fitted = nil
+ 		if @visible
+ 			self\draw!
+ 
++	-- Width and height of the video, in the units of the points.
++	videoSize: =>
++		d = get_video_dimensions!
++		limit = VideoPoint!
++		limit\set_from_screen(d.bottom_right.x, d.bottom_right.y)
++		return limit.x, limit.y
++
++	-- Widens the box to the whole width of the video and keeps it at the
++	-- height it is at. With an aspect ratio locked the height follows the
++	-- width; a ratio too tall for that gets the whole height instead.
++	fitWidth: =>
++		a, b = self\corners!
++		video_w, video_h = self\videoSize!
++		w, h = video_w, math.abs(a.y - b.y)
++		ratio = @aspects[@aspect].ratio
++		if ratio
++			size = fit_aspect({x: 0, y: 0}, {x: video_w, y: video_h}, ratio)
++			w, h = size.x, size.y
++		left = math.floor((video_w - w) / 2)
++		top = clamp(0, math.floor((a.y + b.y - h) / 2 + 0.5), video_h - h)
++		@pointA.x, @pointA.y, @pointB.x, @pointB.y = left, top, left + w, top + h
++		@moved = nil
++		@fitted = @aspect
++		if @visible
++			self\draw!
++
++	-- The left mouse button drags the whole box. mpv would move the window
++	-- with it, so window dragging is off while the page is up.
++	prepare: =>
++		@windowDragging = mp.get_property_bool("window-dragging")
++		mp.set_property_bool("window-dragging", false)
++		mp.add_forced_key_binding("MBTN_LEFT", "crop-drag", self\drag, {complex: true})
++		mp.add_forced_key_binding("MBTN_LEFT_DBL", "crop-drag-dbl", () -> nil)
++
++	dispose: =>
++		self\stopDrag!
++		mp.remove_key_binding("crop-drag")
++		mp.remove_key_binding("crop-drag-dbl")
++		if @windowDragging != nil
++			mp.set_property_bool("window-dragging", @windowDragging)
++
++	drag: (event) =>
++		if event.event == "up"
++			return self\stopDrag!
++		return unless event.event == "down"
++		a, b = self\corners!
++		mouse = VideoPoint!
++		mouse\set_from_screen(mp.get_mouse_pos())
++		left, right = math.min(a.x, b.x), math.max(a.x, b.x)
++		top, bottom = math.min(a.y, b.y), math.max(a.y, b.y)
++		return if mouse.x < left or mouse.x > right or mouse.y < top or mouse.y > bottom
++		-- The box as drawn becomes the two points, so it keeps its size.
++		@pointA.x, @pointA.y, @pointB.x, @pointB.y = left, top, right, bottom
++		@moved = nil
++		@fitted = @aspect
++		video_w, video_h = self\videoSize!
++		@dragging = {
++			x: mouse.x, y: mouse.y,
++			left: left, top: top,
++			w: right - left, h: bottom - top,
++			max_left: video_w - (right - left), max_top: video_h - (bottom - top)
++		}
++		mp.observe_property("mouse-pos", "native", @onDragMove)
++
++	dragMove: =>
++		return unless @dragging
++		mouse = VideoPoint!
++		mouse\set_from_screen(mp.get_mouse_pos())
++		g = @dragging
++		x = clamp(0, g.left + mouse.x - g.x, g.max_left)
++		y = clamp(0, g.top + mouse.y - g.y, g.max_top)
++		@pointA.x, @pointA.y = x, y
++		@pointB.x, @pointB.y = x + g.w, y + g.h
++		if @visible
++			self\draw!
++
++	stopDrag: =>
++		return unless @dragging
++		@dragging = nil
++		mp.unobserve_property(@onDragMove)
++
+ 	cancel: =>
+ 		self\hide!
+ 		self.callback(false, nil)
+ 
+ 	finish: =>
+ 		region = Region!
+-		region\set_from_points(@pointA, @pointB)
++		region\set_from_points(self\corners!)
+ 		self\hide!
+ 		self.callback(true, region)
+ 
+ 	draw_box: (ass) =>
+ 		region = Region!
+-		region\set_from_points(@pointA\to_screen!, @pointB\to_screen!)
++		a, b = self\corners!
++		region\set_from_points(a\to_screen!, b\to_screen!)
+ 
+ 		d = get_video_dimensions!
+ 		ass\new_event()
+@@ -78,10 +234,14 @@
+ 		ass\new_event()
+ 		self\setup_text(ass)
+ 		ass\append("#{bold('Crop:')}\\N")
+-		ass\append("#{bold('1:')} change point A (#{@pointA.x}, #{@pointA.y})\\N")
+-		ass\append("#{bold('2:')} change point B (#{@pointB.x}, #{@pointB.y})\\N")
++		a, b = self\corners!
++		ass\append("#{bold('1:')} change point A (#{a.x}, #{a.y})\\N")
++		ass\append("#{bold('2:')} change point B (#{b.x}, #{b.y})\\N")
++		ass\append("#{bold('a:')} aspect ratio (#{@aspects[@aspect].label})\\N")
++		ass\append("#{bold('w:')} fit to the width\\N")
++		ass\append("#{bold('drag:')} move the crop\\N")
+ 		ass\append("#{bold('r:')} reset to whole screen\\N")
+ 		ass\append("#{bold('ESC:')} cancel crop\\N")
+-		width, height = math.abs(@pointA.x - @pointB.x), math.abs(@pointA.y - @pointB.y)
++		width, height = math.abs(a.x - b.x), math.abs(a.y - b.y)
+ 		ass\append("#{bold('ENTER:')} confirm crop (#{width}x#{height})\\N")
+ 		mp.set_osd_ass(window.w, window.h, ass.text)
+diff -ruN a/src/encode.moon b/src/encode.moon
+--- a/src/encode.moon
++++ b/src/encode.moon
+@@ -1,7 +1,7 @@
+ get_active_tracks = ->
+ 	accepted =
+ 		video: true
+-		audio: not mp.get_property_bool("mute")
++		audio: options.audio and not mp.get_property_bool("mute")
+ 		sub: mp.get_property_bool("sub-visibility")
+ 	active = 
+ 		video: {}
+diff -ruN a/src/EncodeOptionsPage.moon b/src/EncodeOptionsPage.moon
+--- a/src/EncodeOptionsPage.moon
++++ b/src/EncodeOptionsPage.moon
+@@ -167,6 +167,7 @@
+ 		@options = {
+ 			{"output_format", Option("list", "Output Format", options.output_format, formatOpts)}
+ 			{"twopass", Option("bool", "Two Pass", options.twopass)},
++			{"audio", Option("bool", "Audio", options.audio)},
+ 			{"apply_current_filters", Option("bool", "Apply Current Video Filters", options.apply_current_filters)}
+ 			{"scale_height", Option("list", "Scale Height", options.scale_height, scaleHeightOpts)},
+ 			{"strict_filesize_constraint", Option("bool", "Strict Filesize Constraint", options.strict_filesize_constraint)},
+diff -ruN a/src/options.lua b/src/options.lua
+--- a/src/options.lua
++++ b/src/options.lua
+@@ -83,6 +83,14 @@
+ 	-- MPV command to run upon successful encoding
+ 	-- %{output} will be replaced with the path to the resulting file.
+ 	completion_command = "",
++	-- Whether the audio goes into the encode (when the format has an audio
++	-- codec and playback is not muted). Also a toggle in the encode options.
++	audio = true,
++	-- Aspect ratio the crop box starts locked to, as W:H ("1:1", "9:16").
++	-- Empty leaves the crop free. "a" on the crop page cycles the ratios.
++	crop_aspect = "",
++	-- Ratios "a" cycles through after "free", comma-separated.
++	crop_aspects = "1:1,4:5,3:4,9:16,4:3,16:9",
+ }
+ 
+ mpopts.read_options(options)
+diff -ruN a/src/util.moon b/src/util.moon
+--- a/src/util.moon
++++ b/src/util.moon
+@@ -110,7 +110,7 @@
+ 		"%%e": seconds_to_path_element(endTime)
+ 		"%%E": seconds_to_path_element(endTime, true)
+ 		"%%T": mp.get_property("media-title")
+-		"%%M": (mp.get_property_native('aid') and not mp.get_property_native('mute') and hasAudioCodec) and '-audio' or ''
++		"%%M": (options.audio and mp.get_property_native('aid') and not mp.get_property_native('mute') and hasAudioCodec) and '-audio' or ''
+ 		"%%R": (options.scale_height != -1) and "-#{options.scale_height}p" or "-#{mp.get_property_native('height')}p"
+ 		"%%mb": options.target_filesize/1000
+ 		"%%t%%": "%%"

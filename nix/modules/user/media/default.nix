@@ -32,7 +32,21 @@ in
 		(lib.mkIf config.dotfiles.media.enable {
 			home.packages = with pkgs; [
 				nomacs
-				mpv
+				# mpv-webm (W): cut and crop a clip in the player; its settings are
+				# in mpv/script-opts/webm.conf. The patch adds an aspect ratio lock
+				# (`a`), fit to width (`w`) and mouse dragging to the crop, and an
+				# `audio` switch.
+				# Upstream has CRLF line endings, the patch is written against LF.
+				(mpv.override {
+					scripts = [
+						(mpvScripts.mpv-webm.overrideAttrs (old: {
+							prePatch = (old.prePatch or "") + ''
+								sed -i 's/\r$//' src/*.moon
+							'';
+							patches = (old.patches or [ ]) ++ [ ./mpv-webm-crop-audio.patch ];
+						}))
+					];
+				})
 				zathura
 				feishin
 				gimp
