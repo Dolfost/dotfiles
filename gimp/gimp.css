@@ -1,0 +1,29 @@
+/* Personal overrides, linked to ~/.config/GIMP/3.0/gimp.css (nix/modules/user/media),
+ * which GIMP loads after the theme (see theme.css there).
+ * A near-black take on the Default dark theme: same color names as its
+ * gimp-dark.css, lower values.
+ */
+
+@define-color fg-color               rgb(200,200,200);
+@define-color bg-color               rgb(20,20,20);
+@define-color border-color           rgb(8,8,8);
+
+@define-color dimmed-fg-color        rgb(130,130,130);
+@define-color disabled-fg-color      rgb(110,110,110);
+@define-color disabled-button-color  rgb(70,70,70);
+
+@define-color hover-color            rgb(50,50,50);
+@define-color widget-bg-color        rgb(12,12,12);
+@define-color selected-color         rgb(45,45,45);
+
+@define-color extreme-bg-color       rgb(6,6,6);
+@define-color extreme-selected-color rgb(40,40,40);
+
+@define-color strong-border-color    rgb(28,28,28);
+@define-color stronger-border-color  rgb(50,50,50);
+@define-color edge-border-color      rgb(0,0,0);
+
+@define-color scrollbar-slider-color rgb(90,90,90);
+@define-color scrollbar-trough-color rgb(20,20,20);
+
+@define-color ruler-color            rgba(10,10,10,0.3);

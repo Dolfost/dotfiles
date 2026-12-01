@@ -67,6 +67,11 @@ in
 
 			xdg.configFile."zathura" = link "zathura";
 			xdg.configFile."mpv" = link "mpv";
+			# GIMP's own override hook: a near-black take on its dark theme. Only
+			# this file, the rest of the directory is GIMP's mutable state. The
+			# directory is named after the minor version, so a 3.2 will want the
+			# path bumped. force: the file may already be there from a manual setup.
+			xdg.configFile."GIMP/3.0/gimp.css" = link "gimp/gimp.css" // { force = true; };
 
 			# OBS rewrites its ini wholesale on every settings change, so (like the
 			# GSR config in ../gaming) it stays mutable and nix re-pins just the
