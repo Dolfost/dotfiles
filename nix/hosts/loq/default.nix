@@ -17,6 +17,7 @@ in
 		./sunshine
 		./ssh-chat
 		./stickpile
+		./elamon-tui
 		../../modules/system
 		../../modules/system/nvidia-gpu
 		../../modules/system/hyprland

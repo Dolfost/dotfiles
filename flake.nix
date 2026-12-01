@@ -48,9 +48,17 @@
 		# on Android (hosts/tissot/power/elamon.nix). Pinned by tag: a newer
 		# release is a new tag here, then `nix flake update elamon`.
 		elamon = {
-			url = "github:Elaizes/elamon/v0.11.1";
+			url = "github:Elaizes/elamon/v0.11.4";
 			inputs.nixpkgs.follows = "nixpkgs";
 			inputs.nutflow.follows = "nutflow"; # its VM test's only, never built here
+		};
+		# Elamon in a terminal (modules/user/elamon-tui), a client of that
+		# elamond. stable is fast-forwarded to each release by its release
+		# workflow, so bumping it is just `nix flake update elamon-tui`, like
+		# stickpile.
+		elamon-tui = {
+			url = "github:Dolfost/elamon-tui/stable";
+			inputs.nixpkgs.follows = "nixpkgs";
 		};
 	};
 

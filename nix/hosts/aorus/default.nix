@@ -17,6 +17,7 @@
 		./syncthing
 		./printing
 		./power
+		./elamon-tui
 
 		# Baseline and the features this host opts into.
 		../../modules/system

@@ -70,6 +70,10 @@ brew "zathura", args: [ "with-synctex" ]
 brew "zathura-pdf-mupdf"
 brew "zathura-djvu"
 
+# Elamon in a terminal, from its own repository as a tap
+tap "Dolfost/elamon-tui", "https://github.com/Dolfost/elamon-tui"
+brew "elamon-tui"
+
 # Games
 cask "prismlauncher"
 cask "steam"

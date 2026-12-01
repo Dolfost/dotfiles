@@ -36,6 +36,7 @@ in
 		./diy
 		./gaming
 		./stickpile
+		./elamon-tui
 	];
 
 	config = lib.mkMerge [

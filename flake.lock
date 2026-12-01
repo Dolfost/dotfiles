@@ -25,17 +25,38 @@
         ]
       },
       "locked": {
-        "lastModified": 1795140601,
-        "narHash": "sha256-efGoQWNN0y+jgWykmyAYF7UQuCri/rR/57WaPMUnqqk=",
+        "lastModified": 1795733167,
+        "narHash": "sha256-CezQH8vnISrlb9FjRd1Hdt08js46AUdeQN5BYw9sJO8=",
         "owner": "Elaizes",
         "repo": "elamon",
-        "rev": "b54bcfe0e5e03907c624216ed11d5e1fa08860dc",
+        "rev": "1b4383cc9a43ae95dd7fd9ed330da2454ebb2a16",
         "type": "github"
       },
       "original": {
         "owner": "Elaizes",
-        "ref": "v0.11.1",
+        "ref": "v0.11.4",
         "repo": "elamon",
+        "type": "github"
+      }
+    },
+    "elamon-tui": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796114259,
+        "narHash": "sha256-qGhTRu/KHP6T7fufprwGWx+Q63cp+8bIGrNXA1DrOio=",
+        "owner": "Dolfost",
+        "repo": "elamon-tui",
+        "rev": "4ea15ce531e8ecc61fa3cbfa5bf514abda9e6508",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Dolfost",
+        "ref": "stable",
+        "repo": "elamon-tui",
         "type": "github"
       }
     },
@@ -335,6 +356,7 @@
     "root": {
       "inputs": {
         "elamon": "elamon",
+        "elamon-tui": "elamon-tui",
         "herdr": "herdr",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
