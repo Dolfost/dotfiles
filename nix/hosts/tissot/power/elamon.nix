@@ -26,13 +26,14 @@
 # charging power and the screen. AC 1 (aorus) and 12 V (the router) stay
 # out of reach. It logs in to nutflow as the NUT user elamon, whose
 # password is made here on first boot and never leaves the phone.
-{ config, inputs, lib, pkgs, dashboardScripts, ... }:
+{ config, inputs, lib, pkgs, dashboardScripts, acSaver, ... }:
 
 let
 	facts = import ../../../facts.nix;
 	user = config.dotfiles.user;
-	# What phones may run on the station: ./dashboard.nix's controlAllow.
-	allowed = config.services.nutflow.settings.control.allow;
+	# What phones may run on the station: ./dashboard.nix's controlAllow,
+	# so the socket's list without AC 1, which is ./saver.nix's alone.
+	allowed = lib.filter (p: !lib.hasPrefix "outlet.1." p) config.services.nutflow.settings.control.allow;
 	split = lib.partition (lib.hasPrefix "experimental.") allowed;
 	nutflowPassword = "/var/lib/secrets/nut-elamon"; # root's, for nutflow
 	elamonPassword = "/var/lib/elamon/nut.password"; # ours, for elamond
@@ -185,7 +186,12 @@ in
 			actions = {
 				aorus-wake = {
 					name = "Wake aorus"; icon = "bolt"; confirm = false; timeout = 10;
-					command = [ "${pkgs.wakeonlan}/bin/wakeonlan" facts.hosts.aorus.mac ];
+					# AC 1 first, if ./saver.nix cut it in an outage: aorus then powers
+					# on by itself, and the packet is for when it only sleeps.
+					command = [ "${pkgs.writeShellScript "aorus-wake" ''
+						${acSaver.ask-ac1}
+						exec ${pkgs.wakeonlan}/bin/wakeonlan ${facts.hosts.aorus.mac}
+					''}" ];
 				};
 				aorus-hold = {
 					name = "Keep aorus awake"; icon = "pause"; confirm = false; timeout = 15;

@@ -10,8 +10,9 @@
 # ./notify.nix turns its events into ntfy pushes; ./elamon.nix has the
 # buttons, in the Elamon app and as the web page https://dash.<tailnet>;
 # ./dashboard.nix keeps what they rest on (aorus's state, and what nutflow
-# lets be done); upst's recorder keeps the history behind every upst
-# dashboard on the network.
+# lets be done); ./saver.nix switches the AC groups off during an outage,
+# so the inverter rests; upst's recorder keeps the history behind every
+# upst dashboard on the network.
 { config, inputs, pkgs, ... }:
 
 let
@@ -25,6 +26,7 @@ in
 		./notify.nix
 		./dashboard.nix
 		./elamon.nix
+		./saver.nix
 	];
 
 	# The EcoFlow account's user ID the station is bound to, from
