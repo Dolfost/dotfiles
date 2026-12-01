@@ -15,9 +15,11 @@
 # key, and a new name would be a new key to let in there.
 #
 # What may be done to the station. nutflow runs only what controlAllow
-# lists (./elamon.nix gives its NUT user exactly that). AC 1 (aorus) and
-# 12 V (the router, so this very page) are left out on purpose: a stray tap
-# would cut what it runs on.
+# lists (./elamon.nix gives its NUT user exactly that, and ./saver.nix
+# switches the AC groups through it). 12 V (the router, so this very page)
+# is left out on purpose: a stray tap would cut what it runs on. AC 1 is
+# in: it is how aorus is powered on after an outage, and a tap on it while
+# aorus is up cuts aorus.
 { pkgs, lib, ... }:
 
 let
@@ -58,7 +60,8 @@ let
 	# What nutflow lets be done: exactly what the switches and settings in
 	# Elamon do.
 	controlAllow = [
-		"outlet.2.load.*" # AC 2
+		"outlet.1.load.*" # AC 1: aorus and the rest of the desk
+		"outlet.2.load.*" # AC 2: the fridge
 		"outlet.3.load.*" # every USB port: they share one switch
 		"beeper.*"
 		"experimental.battery.charge.max"

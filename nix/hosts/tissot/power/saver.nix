@@ -25,6 +25,12 @@
 # looks the same as a hibernated one, and would lose its session to the cut.
 # aorus never suspends by itself; don't suspend it by hand before an outage.
 #
+# For something else on AC 1 in an outage, switch it on by hand (Elamon's
+# outlets): a group cut here and switched on by someone else is held on, not
+# cut again, until it is switched off by hand or the grid is back. aorus
+# powers on with it, there is no telling the firmware otherwise, and
+# hibernates again by itself two minutes later while its screen stays locked.
+#
 # What was switched off here is marked in /var/lib/ac-saver, so only that is
 # switched back on (a group switched off by hand stays off), and a restart
 # or a reboot in the middle loses nothing but the fridge's two minutes.
@@ -143,8 +149,26 @@ let
 					;;
 				esac
 
+				# AC 1 by hand. On, a minute or more after the cut (the station is
+				# that slow to say so at most): held. Off again: as if cut here,
+				# so the grid brings it back.
+				case "$(var outlet.1.status)" in
+				on)
+					if [ -e $state/ac1-cut ] && [ $((now - $(stat -c %Y $state/ac1-cut))) -ge 60 ]; then
+						rm -f $state/ac1-cut; touch $state/ac1-held
+						echo "AC 1 switched on by hand: held on"
+					fi
+					;;
+				off)
+					if [ -e $state/ac1-held ]; then
+						rm -f $state/ac1-held; touch $state/ac1-cut
+						echo "AC 1 switched off by hand: no longer held"
+					fi
+					;;
+				esac
+
 				${lib.optionalString ac1.cut ''
-					if [ -n "$down_since" ] && [ $((now - down_since)) -ge ${toString (ac1.downFor * 60)} ] \
+					if [ ! -e $state/ac1-held ] && [ -n "$down_since" ] && [ $((now - down_since)) -ge ${toString (ac1.downFor * 60)} ] \
 						&& [ "$now" -ge "$no_cut_before" ] && [ "$(var outlet.1.status)" = on ]; then
 						watts=$(var outlet.1.realpower)
 						if [ -n "$watts" ] && [ "''${watts%.*}" -le ${toString ac1.maxWatts} ]; then
@@ -158,6 +182,7 @@ let
 				[ -e ${runDir}/grid-since ] || echo "$now" > ${runDir}/grid-since
 				since=$(cat ${runDir}/grid-since)
 				forget
+				rm -f $state/ac1-held
 
 				if [ -e $state/ac2-cut ]; then
 					switch 2 on && rm -f $state/ac2-cut
@@ -178,10 +203,6 @@ in
 	}];
 
 	_module.args.acSaver = { inherit ask-ac1; };
-
-	# AC 1 for the saver's `nutflow ctl` (root's, over the socket); phones
-	# still may not (./elamon.nix leaves it out of its NUT user's list).
-	services.nutflow.settings.control.allow = [ "outlet.1.load.*" ];
 
 	# The flag is the Wake button's to leave, so ours to write.
 	systemd.tmpfiles.rules = [ "d ${runDir} 0775 root ${config.users.users.${user}.group} -" ];
