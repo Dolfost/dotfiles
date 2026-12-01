@@ -46,11 +46,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796136408,
-        "narHash": "sha256-6OKq+zab16W6lBgwwaYrdaskCVVCyuOGwVaY2s/fbCA=",
+        "lastModified": 1796140208,
+        "narHash": "sha256-lI9T4MY/BXkDKwkkglPOR+mOv3P2YwBjEq/yxnpNWXw=",
         "owner": "Dolfost",
         "repo": "elamon-tui",
-        "rev": "fed8cd36d115a91fdd7421a6d565c03b8ca61372",
+        "rev": "1d2fe432450a601e53c6f22152c42d126bec8e59",
         "type": "github"
       },
       "original": {
