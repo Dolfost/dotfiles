@@ -69,9 +69,11 @@ let
 	# Its order, but what is looked at least last: the graphs, the details,
 	# then nutflow's buttons and the station's settings. Those and the outlets'
 	# switches go one to a row (their labels do not fit two columns).
-	last = [ "charge_graph" "watts" "volts_in" "volts_out" "details" "nutflow" "station" ];
-	# The voltages over time, each on a scale of its own: the grid's falls to
-	# nothing in an outage, which would flatten the output's beside it.
+	last = [ "charge_graph" "watts" "battery_amps" "battery_volts" "volts_in" "volts_out" "details" "nutflow" "station" ];
+	# One reading over time, each on a scale of its own: the grid's voltage
+	# falls to nothing in an outage, which would flatten the output's beside
+	# it, and the battery's amps (negative while it discharges: what the
+	# station really takes, its own share included) and volts share no unit.
 	volts = id: value: label: color: {
 		inherit id label color; type = "graph"; values = [ value ]; when = value;
 		labels = [ label ]; colors = [ color ]; icon = "gauge";
@@ -231,6 +233,8 @@ in
 					title = "EcoFlow";
 					icon = "battery";
 					widgets = arrange (trim (forEco standard.ups.widgets) ++ [
+						(volts "battery_amps" "eco.battery.current" "Battery current" "battery")
+						(volts "battery_volts" "eco.battery.voltage" "Battery voltage" "battery")
 						(volts "volts_in" "eco.input.voltage" "Input voltage" "rx")
 						(volts "volts_out" "eco.output.voltage" "Output voltage" "tx")
 						{
