@@ -81,6 +81,10 @@ in
 		# provides the user units here; settings stay empty on purpose so the
 		# configs keep coming from the linked hypr directory.
 		services.hypridle.enable = true;
+		# The long-idle flag (hypr/hypridle.conf) is true only while the
+		# hypridle that wrote it lives: a restarted one counts anew.
+		systemd.user.services.hypridle.Service.ExecStartPre =
+			"${pkgs.coreutils}/bin/rm -f %t/hypridle-long-idle";
 		services.hyprpaper.enable = true;
 		services.hyprsunset.enable = true;
 		services.hyprpolkitagent.enable = true;
