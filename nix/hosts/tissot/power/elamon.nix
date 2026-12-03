@@ -167,6 +167,10 @@ in
 			# 5353 is the host's (avahi there); the app has the address from the QR code.
 			mdns = false;
 
+			# The chips over graphs and timelines (12 at most). Up to a day they are
+			# drawn from 10-second points, up to 30 days from 5-minute ones.
+			history.ranges = [ "1h" "6h" "12h" "24h" "2d" "3d" "5d" "7d" "30d" "1y" "all" ];
+
 			sources.eco = {
 				kind = "nut";
 				ups = "ups";
