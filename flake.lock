@@ -25,16 +25,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795733167,
-        "narHash": "sha256-CezQH8vnISrlb9FjRd1Hdt08js46AUdeQN5BYw9sJO8=",
+        "lastModified": 1796268130,
+        "narHash": "sha256-jvePVRTn84OiJlPiekt/2bBuHKWaMhGqirOZF0brOpk=",
         "owner": "Elaizes",
         "repo": "elamon",
-        "rev": "1b4383cc9a43ae95dd7fd9ed330da2454ebb2a16",
+        "rev": "1ed573653e5c28365e71a7688a53a98eeb6bf9ed",
         "type": "github"
       },
       "original": {
         "owner": "Elaizes",
-        "ref": "v0.11.4",
+        "ref": "v0.11.6",
         "repo": "elamon",
         "type": "github"
       }
