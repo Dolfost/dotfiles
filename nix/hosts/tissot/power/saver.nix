@@ -41,7 +41,7 @@ let
 	ac2 = {
 		every = 60; # minutes off between the fridge's runs; at least 5, for the compressor
 		idleFor = 2; # minutes without its load before the switch
-		idleWatts = 10; # at or under this the fridge is not running
+		idleWatts = 20; # at or under this the fridge is not running
 		settle = 10; # minutes it has to start in
 	};
 	ac1 = {
