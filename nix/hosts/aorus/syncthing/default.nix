@@ -11,5 +11,6 @@
 		avatars = "/storage/2.5/media/avatars";
 		guitar = "/home/vladyslav/data/guitar";
 		sync = "/home/vladyslav/data/sync";
+		maps = "/home/vladyslav/data/maps";
 	};
 }

@@ -10,5 +10,6 @@
 		avatars  = "/home/vladyslav/data/avatars";
 		guitar   = "/home/vladyslav/data/guitar";
 		sync     = "/home/vladyslav/data/data";
+		maps     = "/home/vladyslav/data/maps";
 	};
 }

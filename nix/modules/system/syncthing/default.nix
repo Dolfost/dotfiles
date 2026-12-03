@@ -39,6 +39,7 @@ let
 		guitar   = { id = "fuck2-fuck2"; members = [ "aorus" "mac" "loq" ]; };
 		avatars  = { id = "fuck1-fuck1"; members = [ "aorus" "rodin" "mac" "loq" "tissot" ]; };
 		sync  = { id = "fuck3-fuck3"; members = [ "aorus" "rodin" "mac" "loq" "tissot" ]; };
+		maps     = { id = "uq9w8-ex5kk"; members = [ "aorus" "rodin" "mac" "loq" ]; };
 	};
 
 	peers = lib.filterAttrs
