@@ -60,6 +60,9 @@ in
 	# shows does the same for an episode into the Jellyfin library; the
 	# watchlist timers (modules/user/watchlist) start sessions with both.
 	home.file.".claude/skills/shows" = link "claude/skills/shows";
+	# wiki reads and edits the homelab wiki on tissot (hosts/tissot/services/
+	# wiki.nix) over ssh.
+	home.file.".claude/skills/wiki" = link "claude/skills/wiki";
 
 	programs.hermes-agent.enable = true;
 	services.hermes-agent = {

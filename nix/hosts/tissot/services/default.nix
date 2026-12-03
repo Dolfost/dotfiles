@@ -6,5 +6,6 @@
 		./pihole.nix
 		./ntfy.nix
 		./docs.nix
+		./wiki.nix
 	];
 }
