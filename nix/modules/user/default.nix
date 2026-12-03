@@ -34,6 +34,7 @@ in
 		./work
 		./guitar
 		./diy
+		./maps
 		./gaming
 		./stickpile
 		./elamon-tui
