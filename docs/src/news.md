@@ -2,6 +2,17 @@
 
 Оновлення мережі: нові сервіси, зміни, планові роботи. Свіже - зверху.
 
+## 2026-11-29
+
+- До [Navidrome](services/navidrome.md) додано 40 релізів, усе у FLAC.
+  Нові виконавці: Yellowcard (усі 11 студійних альбомів, від Midget
+  Tossing до Better Days, та EP The Underdog EP, A Perfect Sky, Southern
+  Air (B-Sides) і Childhood Eyes), Zeal & Ardor (Devil Is Fine, Stranger
+  Fruit, Zeal & Ardor, GREIF та EP Wake of a Nation), Pisse (LP, Dubai,
+  Split, Kohlrübenwinter і п'ять EP) та Deister Orchestra (4 сингли).
+- Epolets: додано EP "темна вода" та сингли FakeBook, Thank You, Freedom,
+  Палай!, Не мовчи і Бути краплею.
+
 ## 2026-11-25
 
 - З'явилася сторінка [Замовити](request.md): напиши, який альбом, фільм
@@ -9,6 +20,11 @@
   адміністратору.
 - Цей сайт переїхав з домашнього ПК на окремий маленький сервер і тепер
   доступний, навіть коли ПК вимкнений. Адреса та сама.
+- Перше замовлення виконано: до [Navidrome](services/navidrome.md) додано
+  Chevelle (усі 10 студійних альбомів, від Point #1 до Bright as
+  Blasphemy) та Ghost (6 альбомів від Opus Eponymous до Skeletá, EP
+  If You Have Ghost, Popestar, Seven Inches of Satanic Panic і Phantomime
+  та сингл The Future Is a Foreign Land). Усе у FLAC.
 
 ## 2026-11-24
 
