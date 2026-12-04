@@ -15,7 +15,7 @@
 			pkgs.nerd-fonts.iosevka
 			# For Inkscape/GIMP work. Not pkgs.lobster - that is the programming
 			# language.
-			(pkgs.google-fonts.override { fonts = [ "Lobster" ]; })
+			(pkgs.google-fonts.override { fonts = [ "Lobster" "Comfortaa" ]; })
 		];
 
 		# Wires profile fonts into the user fontconfig - on NixOS and bare distros
