@@ -71,6 +71,8 @@
 			loq = utils.make_host "loq";
 			# aarch64 container on the postmarketOS phone, see nix/hosts/tissot.
 			tissot = utils.make_host "tissot";
+			# The portable install on the USB NVMe, see nix/hosts/stick.
+			stick = utils.make_host "stick";
 		};
 		homeConfigurations = {
 			vladyslav = utils.make_home "vladyslav";
