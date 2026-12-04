@@ -19,6 +19,7 @@ in
 		./stickpile
 		./elamon-tui
 		../../modules/system
+		../../modules/system/stick
 		../../modules/system/nvidia-gpu
 		../../modules/system/hyprland
 		../../modules/system/gnome

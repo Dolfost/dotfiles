@@ -53,6 +53,14 @@ let
 			# means a new id here and re-pairing on the other peers.
 			syncthing_id = "LYNYS7A-IFWCZOQ-WF2WD32-AJI53BX-TPZSGOV-XZNLHF2-HLBTVKY-IXV2CAK";
 		};
+		# The portable install on the USB NVMe (nix/hosts/stick). No fixed LAN
+		# address: it boots on whatever machine it is plugged into. The
+		# syncthing keypair is on the stick itself, with a copy in sops
+		# (hosts/stick/syncthing says why). ts_ipv4 goes here once it has
+		# joined the tailnet.
+		stick = {
+			syncthing_id = "6I3E2CU-DPLPCF2-LTGR3AL-4OQYNK3-3WUOSEE-OXEHE7B-P4I2BEF-526YSA6";
+		};
 		# Not managed from here; only a syncthing peer.
 		mac = {
 			syncthing_id = "46KBBNV-OAK4LJA-2FX7BNV-EIXWRIW-XTLQSTM-PE4GJB5-EPIV33Q-64B5BQ7";

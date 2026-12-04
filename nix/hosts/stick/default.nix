@@ -25,12 +25,19 @@
 		../../modules/system
 		../../modules/system/hyprland
 		../../modules/system/ly
+		./syncthing
 	];
 
-	# The stick travels, so it holds no fleet secrets: its host key is not in
-	# .sops.yaml, and the one baseline module that wants a secret (the Hermes
-	# DeepInfra key) is left out. To change that, enroll the key as
-	# ../../modules/system/sops says and drop this line.
+	# The stick travels, so it cannot read the fleet secrets: its host key is
+	# not in .sops.yaml, and the one baseline module that wants a secret (the
+	# Hermes DeepInfra key) is left out. To change that, enroll the key as
+	# ../../modules/system/sops says and drop this line. What it does carry
+	# was copied onto it by hand, behind the LUKS passphrase: the syncthing
+	# identity (./syncthing) and the home and git ssh keys in ~/.ssh.
+	#
+	# The tailnet is the baseline's (modules/system/network); the stick joins
+	# it once, with `sudo tailscale up --hostname=dstick`, and the login stays
+	# in /var/lib/tailscale.
 	disabledModules = [ ../../modules/system/agents ];
 
 	nixpkgs.hostPlatform = "x86_64-linux";

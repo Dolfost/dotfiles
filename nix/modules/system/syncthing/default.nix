@@ -35,10 +35,10 @@ let
 
 	topology = {
 		books    = { id = "n9zmf-v33nw"; members = [ "aorus" "loq" "rodin" "mac" ]; };
-		obsidian = { id = "qqank-em9du"; members = [ "aorus" "loq" "rodin" "mac" "tissot" ]; };
+		obsidian = { id = "qqank-em9du"; members = [ "aorus" "loq" "rodin" "mac" "tissot" "stick" ]; };
 		guitar   = { id = "fuck2-fuck2"; members = [ "aorus" "mac" "loq" ]; };
-		avatars  = { id = "fuck1-fuck1"; members = [ "aorus" "rodin" "mac" "loq" "tissot" ]; };
-		sync  = { id = "fuck3-fuck3"; members = [ "aorus" "rodin" "mac" "loq" "tissot" ]; };
+		avatars  = { id = "fuck1-fuck1"; members = [ "aorus" "rodin" "mac" "loq" "tissot" "stick" ]; };
+		sync  = { id = "fuck3-fuck3"; members = [ "aorus" "rodin" "mac" "loq" "tissot" "stick" ]; };
 		maps     = { id = "uq9w8-ex5kk"; members = [ "aorus" "rodin" "mac" "loq" ]; };
 	};
 
@@ -59,7 +59,7 @@ in
 		default = true;
 		description = ''
 			Install the cert/key (and GUI password) from sops on every start.
-			Off for a host whose identity lives only in its configDir (tissot).
+			Off for a host whose identity lives in its configDir (tissot, stick).
 		'';
 	};
 
