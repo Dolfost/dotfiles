@@ -464,11 +464,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1795512278,
-        "narHash": "sha256-s0ImEv5BH7xnajbJZQhPsaJdmaIWrtmMwbJc7YPg8gg=",
+        "lastModified": 1796421486,
+        "narHash": "sha256-YfwbqhmjT74d7AfNhlZzQHJlAbyltInmYn2Gm4amtlo=",
         "owner": "Dolfost",
         "repo": "stickpile",
-        "rev": "ab663ff1c3c083f04e6f7ecfc45f812ada545d40",
+        "rev": "ee7b7ff877e9e906b160f2afcea2f72d1cef7653",
         "type": "github"
       },
       "original": {
