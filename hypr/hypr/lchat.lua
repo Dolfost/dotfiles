@@ -8,6 +8,10 @@
 -- on a special workspace that nothing ever opens, so the session (and the
 -- scrollback, which the main wezterm config turns off) survives.
 --
+-- Keys inside the chat are the server's (replies, copying a message, showing
+-- an image: see nix/modules/system/ssh-chat) and the terminal's (Ctrl+V,
+-- wezterm/lchat.lua).
+--
 -- SUPER + SHIFT + T hides it from any state in one press: the cycle above
 -- takes two when the chat is visible but something else has the focus.
 local CLASS = 'lchat'
@@ -45,9 +49,9 @@ end)
 
 local function spawn()
 	hl.exec_cmd("sh -c 'command -v lchat >/dev/null"
-		.. " && exec wezterm --config scrollback_lines=5000 --config font_size=9"
-		-- [[ ]] not quotes: sh strips them before wezterm sees the Lua.
-		.. " --config window_decorations=[[NONE]]" -- the main config's RESIZE frame draws a 1px border
+		-- Its own config file: the main one with the overlay's looks and a
+		-- Ctrl+V that sends images (wezterm/lchat.lua).
+		.. " && exec wezterm --config-file \"$HOME/.config/wezterm/lchat.lua\""
 		.. " start --class " .. CLASS .. " -- lchat"
 		.. " || notify-send lchat \"not installed on this host\"'")
 end

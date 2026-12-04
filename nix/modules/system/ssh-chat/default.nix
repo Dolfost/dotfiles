@@ -2,7 +2,24 @@
 # LAN can join with nothing but an ssh client - `ssh -p <port> <nick>@<host>`.
 # The ssh username is the nick, the key is the identity, no accounts.
 #
-# nixpkgs has the package but no service, so this is the service: a hardened
+# The package is my fork (github.com/Dolfost/ssh-chat, the ssh-chat flake
+# input), which adds what a chat in a corner of the screen was missing:
+#
+# * Images that are never drawn into the chat. One is a line of text,
+#   "[img #3 png 512x512 48K]"; Ctrl+O shows the last one (or the picked
+#   one) on the alternate screen, arrows browse, any other key or losing the
+#   focus hides it, and nothing of it stays in the scrollback. The server
+#   keeps them in memory only. They are sent over a second connection,
+#   `ssh ... img < file`: `lchat-paste` does that with the clipboard, and
+#   Ctrl+V in the overlay calls it (wezterm/lchat.lua), which is also what
+#   stickpile presses after a pick.
+# * Replies: Ctrl+R / Ctrl+T pick a message (the prompt shows it), the line
+#   typed next answers it. Ctrl+C drops the pick.
+# * Ctrl+Y copies the picked message, or the last one, to the clipboard
+#   through the terminal (OSC 52): the main wezterm config has no mouse
+#   selection.
+#
+# nixpkgs has no service for it, so this is the service: a hardened
 # DynamicUser unit, a server host key generated once into /var/lib/ssh-chat
 # (clients pin it on first connect; losing it across rebuilds would greet
 # everyone with a "host key changed" scare), the room history in the journal, a
@@ -20,10 +37,11 @@
 # to known keys. The claude bot connects with a key of its own, generated on
 # first start (~/.local/state/lchat-claude/key.pub): it has to be on the list
 # too, and again if that state directory is ever wiped.
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 
 let
 	cfg = config.dotfiles.ssh-chat;
+	fork = inputs.ssh-chat.packages.${pkgs.stdenv.hostPlatform.system};
 	user = config.dotfiles.user;
 	me = config.networking.hostName;
 
@@ -207,6 +225,7 @@ in
 				"  /msg <nick> <text>  private message"
 				"  /theme mono|colors|hacker"
 				"  /names              who is here"
+				"  /keys               replying, copying, images: Ctrl+R Ctrl+Y Ctrl+O"
 				"  /whois <nick>       their key fingerprint"
 				"  /help               the rest"
 			] ++ lib.optional cfg.claude.enable
@@ -242,7 +261,7 @@ in
 
 			serviceConfig = {
 				ExecStart = lib.concatStringsSep " " ([
-					(lib.getExe pkgs.ssh-chat)
+					(lib.getExe fork.ssh-chat)
 					"--bind 0.0.0.0:${toString cfg.port}"
 					"--identity ${hostKey}"
 					"--motd ${motd}"
@@ -253,7 +272,7 @@ in
 					"--verbose"
 				]
 				++ lib.optional (cfg.admins != [ ]) "--admin ${admins}"
-				++ lib.optional (cfg.whitelist != [ ]) "--whitelist ${whitelist}");
+				++ lib.optional (cfg.whitelist != [ ]) "--allowlist ${whitelist}");
 				Restart = "on-failure";
 				RestartSec = 2;
 
@@ -287,10 +306,20 @@ in
 
 		# `lchat [nick]` from this machine. IdentitiesOnly matters: ssh-chat takes
 		# the first key the client offers, and only the fleet key is an admin.
+		#
+		# `lchat-paste` sends the clipboard's image to the room (an image, a
+		# copied image file, or a copied video as a GIF). The server posts it as
+		# whoever is in the room with the same key, whatever the nick, so it
+		# takes none. Exit status 1 means the clipboard held no image: the
+		# overlay's Ctrl+V pastes text then (wezterm/lchat.lua).
 		environment.systemPackages = [
 			(pkgs.writeShellScriptBin "lchat" ''
 				exec ssh -p ${toString cfg.port} -i ~/.ssh/home -o IdentitiesOnly=yes \
 					"''${1:-${cfg.nick}}@localhost"
+			'')
+			(pkgs.writeShellScriptBin "lchat-paste" ''
+				exec ${lib.getExe fork.ssh-chat-paste} -p ${toString cfg.port} -i ~/.ssh/home \
+					-o IdentitiesOnly=yes "${cfg.nick}@localhost"
 			'')
 		];
 

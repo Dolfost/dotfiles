@@ -60,6 +60,15 @@
 			url = "github:Dolfost/elamon-tui/stable";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+		# ssh-chat, the LAN chat on loq (modules/system/ssh-chat), from my fork:
+		# images that are shown only when asked for, replies, and copying a
+		# message from the keyboard. It brings the server and ssh-chat-paste,
+		# the helper behind Ctrl+V in the chat window. Follows the fork's
+		# master: `nix flake update ssh-chat` moves to a newer one.
+		ssh-chat = {
+			url = "github:Dolfost/ssh-chat";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
 	};
 
 	outputs = inputs@{ self, nixpkgs, home-manager, ... }:

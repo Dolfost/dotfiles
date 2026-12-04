@@ -365,6 +365,7 @@
         "nutflow": "nutflow",
         "pi": "pi",
         "sops-nix": "sops-nix",
+        "ssh-chat": "ssh-chat",
         "stickpile": "stickpile",
         "upst": "upst"
       }
@@ -428,6 +429,26 @@
       "original": {
         "owner": "Mic92",
         "repo": "sops-nix",
+        "type": "github"
+      }
+    },
+    "ssh-chat": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796374251,
+        "narHash": "sha256-3Bon1vVuto+tJbnv9JgeZ8gge3M5GZGkhWSqVIwq280=",
+        "owner": "Dolfost",
+        "repo": "ssh-chat",
+        "rev": "5c4b921d9214706ee3ab5f34e3cdfef8a0f47605",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Dolfost",
+        "repo": "ssh-chat",
         "type": "github"
       }
     },
