@@ -36,7 +36,8 @@ ssh -p 2222 dtissot 'cat ~/data/wiki/devices/aorus.md'
   (computers, phones, router, switches, the UPS). Tag `device`.
 - `inventory/<name>.md`: one page per piece of equipment that is not a
   device (drives, cables, adapters, tools, spares), or one page for a group
-  of small identical things with a count. Tag `item`.
+  of small identical things with a count. Tag `gear` (not `item`: that is
+  SilverBullet's own tag for every list bullet).
 - `places/<name>.md`: a room, desk, shelf or box, and what the layout there
   is (what stands where, what is plugged into what). Tag `place`.
 - `notes/<topic>.md`: anything else worth keeping (network plan, power
@@ -49,7 +50,9 @@ File names are lowercase with hyphens. A page's name is its path without
 ## A page
 
 Structured facts go in the frontmatter, where the tables on `index.md`
-query them; everything else is prose and lists under it.
+query them; everything else is prose and lists under it. Write each
+paragraph and each bullet on one line: a line break in the file is a line
+break on the page.
 
 ```markdown
 ---
@@ -87,7 +90,7 @@ What it is for, in a sentence or two.
 A live table, when a page needs one, is a Lua query in `${...}`:
 
 ```markdown
-${query[[from p = tags.item where p.status == "spare" select {Item = "[[" .. p.name .. "]]", Model = p.model, Location = p.location}]]}
+${query[[from p = tags.gear where p.status == "spare" select {Item = "[[" .. p.name .. "]]", Model = p.model, Location = p.location}]]}
 ```
 
 ## Writing
