@@ -159,14 +159,18 @@ def label(item, thing):
 
 # Getting it -----------------------------------------------------------------
 
-def prompt_for(item, thing, job):
+def prompt_for(item, thing, job, before=""):
+    # What went wrong the last time, so the same upload is not taken again.
+    before = f"\nThe previous attempt ended with: {before}\nTake a different upload this time.\n" if before else ""
+
     if item["kind"] == "show":
         return f"""\
 Use the shows skill to download one TV episode from Soulseek:
 {label(item, thing)}, aired {thing['date']}, a {thing['runtime']} minute slot.
-Use the download job name {job}. Download and check it, but do not move it
-into the library: the caller files it.
-
+Use the download job name {job}. Only download it: the caller checks the
+file with ffprobe (streams, length) and files it, so skip the skill's own
+check and filing steps, and report the file once the download is complete.
+{before}
 {UNATTENDED}
 
 End your reply with exactly one of these lines:
@@ -182,7 +186,7 @@ nothing. Publishing is approved in advance when the album is complete and
 flac-verify calls every track ok: then publish it and remove the job. With
 anything less (a suspect track, an incomplete copy, tagging skipped) leave
 it staged and say why. Leave the cover as music-tag fetched it.
-
+{before}
 {UNATTENDED}
 
 End your reply with exactly one of these lines:
@@ -216,10 +220,31 @@ def ask_claude(config, prompt):
     return verdicts[-1][0], verdicts[-1][1].strip()
 
 
+def probe(path, runtime):
+    """Refuse a file that is not a playable episode of about the right
+    length. `runtime` is the broadcast slot in minutes, adverts included, so
+    the episode itself is somewhat shorter, never much longer."""
+
+    try:
+        run = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type",
+                              "-of", "json", path], capture_output=True, text=True, timeout=120)
+        data = json.loads(run.stdout)
+        kinds = {stream.get("codec_type") for stream in data.get("streams", [])}
+        minutes = float(data["format"]["duration"]) / 60
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError) as error:
+        raise ValueError(f"ffprobe could not read {path}: {error or run.stderr.strip()[-200:]}")
+
+    if not {"video", "audio"} <= kinds:
+        raise ValueError(f"{path} has no {'video' if 'video' not in kinds else 'audio'} stream")
+    if minutes < 5 or (runtime and not 0.5 * runtime <= minutes <= 1.2 * runtime):
+        raise ValueError(f"{path} runs {minutes:.0f} min, the episode has a {runtime} min slot")
+
+
 def file_episode(item, thing, source, job):
     """Move a downloaded episode into `path/Season NN/Show - SxxEyy - Title.ext`.
     The path is Claude's word, so it has to be a video inside the download
-    root; nothing in the library is ever overwritten."""
+    root that ffprobe agrees is the episode; nothing in the library is ever
+    overwritten."""
 
     source = os.path.realpath(source)
     extension = source.rpartition(".")[2].lower()
@@ -227,6 +252,7 @@ def file_episode(item, thing, source, job):
         raise ValueError(f"{source} is not a file under {DOWNLOADS}")
     if extension not in VIDEO or os.path.getsize(source) < 20 * 1024 * 1024:
         raise ValueError(f"{source} does not look like an episode")
+    probe(source, thing["runtime"])
 
     name = f"{item['name']} - {thing['id']}"
     if thing["title"]:
@@ -254,14 +280,18 @@ def notify(config, message):
         print(f"watchlist: ntfy-cmd: {error}", file=sys.stderr)
 
 
-def get(config, item, name, thing):
+def get(config, item, name, thing, before=""):
     job = re.sub(r"[^a-z0-9]+", "-", f"watch-{name}-{thing['id'][:8]}".lower()).strip("-")
-    verdict, detail = ask_claude(config, prompt_for(item, thing, job))
+    verdict, detail = ask_claude(config, prompt_for(item, thing, job, before))
 
     if verdict == "downloaded" and item["kind"] == "show":
         try:
             return "added", file_episode(item, thing, detail, job)
         except (OSError, ValueError) as error:
+            # A rejected file is of no use to the next attempt, which
+            # takes the same job name.
+            subprocess.run(["slsk", "clear", job], capture_output=True)
+            shutil.rmtree(os.path.join(DOWNLOADS, job), ignore_errors=True)
             return "failed", str(error)
     if verdict in ("added", "staged", "have", "not-found") and (item["kind"] == "artist" or verdict == "not-found"):
         return verdict, detail
@@ -314,7 +344,8 @@ def cmd_check(config, args):
             notify(config, f"gave up on {label(item, thing)}: not on Soulseek after {age} days")
         else:
             print(f"getting {label(item, thing)}", flush=True)
-            verdict, detail = get(config, item, args.name, thing)
+            before = entry.get("result", "") if entry.get("result", "").startswith("failed") else ""
+            verdict, detail = get(config, item, args.name, thing, before)
             entry.update(tries=entry["tries"] + 1, result=f"{verdict} {detail}".strip(), last=today())
             print(f"{thing['id']}: {entry['result']}", flush=True)
 
@@ -359,6 +390,10 @@ def main():
     check.add_argument("--dry-run", action="store_true", help="say what would be fetched, fetch nothing")
     check.set_defaults(run=cmd_check)
     args = parser.parse_args()
+
+    # The session's LD_LIBRARY_PATH (alsa, pipewire-jack) reaches the user
+    # units and breaks ffprobe, here and in the commands Claude runs.
+    os.environ.pop("LD_LIBRARY_PATH", None)
 
     try:
         with open(CONFIG, encoding="utf-8") as file:
