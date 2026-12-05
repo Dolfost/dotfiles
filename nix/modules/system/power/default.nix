@@ -239,11 +239,12 @@ in
 
 		outage = {
 			cpuProfile = mkOption {
-				type = types.nullOr types.str;
+				type = types.nullOr (types.enum [ "power-saver" "performance" ]);
 				default = "power-saver";
 				description = ''
-					power-profiles-daemon profile while on battery; the profile that
-					was active comes back with the grid. null leaves the CPU alone.
+					power-profiles-daemon profile held while on battery (the two it
+					can hold); the profile chosen otherwise comes back with the grid.
+					null leaves the CPU alone.
 				'';
 			};
 			spinDown = mkOption {
@@ -418,16 +419,33 @@ in
 			start = "echo battery > ${stateDir}/source";
 			stop = "echo grid > ${stateDir}/source";
 		}
-		// optionalAttrs (cfg.outage.cpuProfile != null)
-			(lever "cpu" "CPU power profile for the battery" {
-				start = ''
-					${powerprofilesctl} get > ${stateDir}/cpu-profile
-					${powerprofilesctl} set ${cfg.outage.cpuProfile}
-				'';
-				stop = ''
-					${powerprofilesctl} set "$(cat ${stateDir}/cpu-profile 2>/dev/null || echo balanced)"
-				'';
-			})
+		# Not a lever: the profile is held, not set. The daemon drops a hold when
+		# its holder exits and never writes one to its state file, so the grid,
+		# a reboot or a crash all end up on the profile chosen otherwise. The
+		# lever this replaces saved the active profile under /run and set it back,
+		# while the daemon wrote the battery profile it had been told to set to
+		# its own state file. Once power-saver was the active profile at the
+		# start of an outage (a boot during one is enough) it became the profile
+		# to return to, for good: aorus sat in power-saver on the grid, across a
+		# reboot (found 2026-12-05). Choosing a profile by hand during an outage
+		# releases the hold; that choice then stands.
+		// optionalAttrs (cfg.outage.cpuProfile != null) {
+			power-outage-cpu = {
+				description = "CPU power profile for the battery";
+				partOf = [ "power-outage.target" ];
+				wantedBy = [ "power-outage.target" ];
+				after = [ "power-profiles-daemon.service" ];
+				serviceConfig = {
+					ExecStart = pkgs.writeShellScript "power-outage-cpu" ''
+						exec ${powerprofilesctl} launch --profile ${cfg.outage.cpuProfile} \
+							--appid power-outage --reason "On the UPS battery" \
+							-- ${pkgs.coreutils}/bin/sleep infinity
+					'';
+					Restart = "on-failure";
+					RestartSec = 5;
+				};
+			};
+		}
 		// optionalAttrs (cfg.outage.hibernateAfterLock != null) {
 			power-outage-hibernate = {
 				description = "Hibernate ${toString cfg.outage.hibernateAfterLock} min after the screen locks on the UPS battery";
