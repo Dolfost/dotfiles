@@ -5,14 +5,16 @@
 {
 	services.pipewire.jack.enable = true;
 
-# DAWs and plugin hosts ask for a 64-frame buffer (1.5 ms at ../audio's 44.1
+# DAWs and plugin hosts ask for a 128-frame buffer (2.9 ms at ../audio's 44.1
 # kHz) and pull the graph down to it while they run; everything else keeps
-# the default quantum. ../audio's min-quantum is what allows it. Whether 64
-# is clean depends on the USB path to the interface; see the Scarlett rule
-# below.
+# the default quantum. ../audio's min-quantum is what allows it. At 64, two
+# neural amps in one REAPER project miss the 1.5 ms deadline about every four
+# seconds (ERR climbing in pw-top at ~25% average load, 2026-12-05); 128
+# doubles the deadline for 1.5 ms more latency. The Scarlett rules below were
+# tuned at 64.
 	services.pipewire.extraConfig.jack."10-guitar-latency" = {
 		"jack.properties" = {
-			"node.latency" = "64/44100";
+			"node.latency" = "128/44100";
 		};
 	};
 
