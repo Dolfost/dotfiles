@@ -81,9 +81,9 @@ in
 				timeout = 1200; # idle seconds before idle.command
 				command = null; # e.g. "systemctl hibernate"; null keeps the server up
 			};
-			# Discord (Vesktop) is the one app that stays busy while hidden; frozen it
+			# Discord is the one app that stays busy while hidden; frozen it
 			# costs nothing, and nothing from it arrives until the next input.
-			freezeApps = [ "vesktop" ]; # app-*.scope substrings frozen while idle on battery
+			freezeApps = [ "discord" ]; # app-*.scope substrings frozen while idle on battery
 			freezeAfter = 120; # idle seconds before they freeze (thaw on input or grid)
 		};
 	};

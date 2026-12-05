@@ -296,7 +296,7 @@ in
 			freezeApps = mkOption {
 				type = types.listOf types.str;
 				default = [ ];
-				example = [ "vesktop" ];
+				example = [ "discord" ];
 				description = ''
 					Apps whose systemd scopes (app-*.scope, matched case-insensitively
 					by these substrings) are frozen after freezeAfter idle seconds on

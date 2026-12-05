@@ -3,6 +3,7 @@
 let
 	unstable = import inputs.nixpkgs-unstable {
 		system = pkgs.stdenv.hostPlatform.system;
+		config.allowUnfree = true; # discord
 	};
 	# Chromium doesn't recognise Hyprland as a desktop it knows a keyring
 	# for and falls back to plaintext storage; signal then refuses to open
@@ -33,7 +34,7 @@ in
 			viber
 		]
 		++ map pinSecretStore [
-			unstable.vesktop
+			unstable.discord
 			pkgs.signal-desktop
 		];
 	};
