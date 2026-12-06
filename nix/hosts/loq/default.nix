@@ -42,6 +42,13 @@ in
 	# and are both built by hydra.
 	boot.kernelPackages = unstable.linuxPackages_zen;
 
+	# Rolling clip buffer for every game; ALT+SHIFT+6/7 save. Five minutes is
+	# what fits in RAM, and the disks here are SSDs, so not on disk as on aorus.
+	dotfiles.gaming.gscope.defaults = {
+		REPLAY = 300;
+		REPLAY_MIC = "easyeffects_source"; # the mic as Discord hears it
+	};
+
 	services.power-profiles-daemon.enable = true;
 	hardware.bluetooth.powerOnBoot = true;
 
