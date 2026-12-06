@@ -53,6 +53,31 @@ hl.window_rule {
 	center = true,
 }
 
+-- The settings windows the waybar modules open on click (volume, bluetooth,
+-- network) are small dialogs, not something to tile.
+hl.window_rule {
+	name = 'bar-utilities-float',
+	-- pavucontrol is org.pulseaudio.pavucontrol since its GTK4 port (6.x)
+	match = { class = '^((org\\.pulseaudio\\.)?pavucontrol|blueberry\\.py|nm-connection-editor)$' },
+	float = true,
+	size = '900 600',
+	center = true,
+}
+
+-- Firefox Picture-in-Picture: a quarter-width 16:9 float in the bottom-right
+-- corner that follows across workspaces and opens without taking the focus.
+-- Unlike the popups below, it has its title already when it maps, so a plain
+-- rule catches it.
+hl.window_rule {
+	name = 'firefox-pip',
+	match = { class = '^firefox$', title = '^Picture-in-Picture$' },
+	float = true,
+	pin = true,
+	no_initial_focus = true,
+	size = 'monitor_w*0.25 monitor_w*0.25*9/16',
+	move = 'monitor_w-window_w-16 monitor_h-window_h-16',
+}
+
 local firefox_popups = {
 	-- fake fullscreen: the page thinks it is fullscreen, the window stays a float
 	{ title = 'Google Accounts', w = 500, h = 700, fake_fullscreen = true },

@@ -15,7 +15,7 @@ addr=$(hyprctl clients -j | jq -r --arg app "$app" '
 	[.[]
 	| (.class | ascii_downcase) as $c
 	| ($app | ascii_downcase) as $a
-	| select(($c | contains($a)) or ($a | contains($c)))]
+	| select($c != "" and (($c | contains($a)) or ($a | contains($c))))]
 	| .[0].address // empty')
 [ -z "$addr" ] && exit 0
 

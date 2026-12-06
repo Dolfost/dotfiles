@@ -21,6 +21,8 @@ let
 	# Everything the binds and scripts shell out to.
 	tools = with pkgs; [
 		hyprshot grim slurp # screenshots
+		satty # the Annotate button of screenshot.sh
+		(tesseract.override { enableLanguages = [ "eng" "ukr" ]; }) # screenshot.sh ocr; the two typed layouts
 		wl-clipboard imagemagick # clipboard history (elephant's provider shells out to these)
 		hyprpicker hyprshutdown
 		jq libnotify # scripts: hyprctl parsing, notify-send
@@ -88,6 +90,22 @@ in
 		services.hyprpaper.enable = true;
 		services.hyprsunset.enable = true;
 		services.hyprpolkitagent.enable = true;
+
+		# On-screen display for the volume keys (swayosd-client changes the
+		# volume itself and tells the server to draw it) and for brightness.sh,
+		# which hands it the level it set. The stock unit is already ordered
+		# after graphical-session.target and waits for WAYLAND_DISPLAY. The
+		# libinput backend (a system service that watches the keys itself for
+		# caps lock and the like) is not needed for any of this and stays off.
+		#
+		# stylePath: the linked swayosd/style.css, the bar's colours. Named
+		# outright because the server otherwise wants a system stylesheet in
+		# /etc/xdg first, where a home-manager package puts nothing. It is read
+		# once at start: restart swayosd.service after editing it.
+		services.swayosd = {
+			enable = true;
+			stylePath = "${config.xdg.configHome}/swayosd/style.css";
+		};
 
 		# Walker runs resident (--gapplication-service) so the bind opens it
 		# instantly; elephant is its data/exec backend and spawns apps as transient
@@ -182,6 +200,7 @@ in
 		xdg.configFile = lib.mapAttrs (name: _: link name) apps // {
 			"hypr" = link "hypr";
 			"uwsm" = link "uwsm";
+			"swayosd" = link "swayosd";
 		} // lib.optionalAttrs (cfg.localConfig != "") {
 			"hypr-local/hyprland.lua".text = cfg.localConfig;
 		} // lib.optionalAttrs (cfg.secondaryDisplay != "") {

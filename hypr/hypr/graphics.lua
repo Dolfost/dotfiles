@@ -25,6 +25,12 @@ hl.config({
 		}
 	},
 
+	dwindle = {
+		-- a split keeps its orientation when its windows resize or leave;
+		-- SUPER + E flips it by hand (input.lua)
+		preserve_split = true,
+	},
+
 	decoration = {
 		rounding = 0,
 		rounding_power = 3.0,

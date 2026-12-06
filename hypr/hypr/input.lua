@@ -33,6 +33,11 @@ hl.config({
 		workspace_swipe_forever = false,
 		workspace_swipe_use_r = false,
 		close_max_timeout = 1000,
+	},
+
+	cursor = {
+		inactive_timeout = 3, -- seconds
+		hide_on_key_press = true,
 	}
 })
 
@@ -51,12 +56,20 @@ local l = 'SUPER + '
 --   SUPER + SHIFT + B      -> refresh rate menu for the focused monitor (refresh_rate.sh)
 --   SUPER + T              -> LAN chat overlay toggle (SHIFT: hide now; hypr/lchat.lua)
 --   SUPER + .              -> stickpile popup (modules/user/stickpile)
+--   SUPER + H/J/K/L        -> focus in a direction (ALT: move the window)
+--   SUPER + SHIFT + H/L    -> previous / next workspace
+--   SUPER + CTRL + SHIFT + H/L -> focus previous / next monitor
+--   SUPER + CTRL + ALT + H/L   -> move the window to the previous / next monitor
+--   SUPER + Tab            -> previous workspace (CTRL: window switcher)
+--   SUPER + U              -> urgent window, else the last focused one
+--   SUPER + E              -> flip the split of the focused window (dwindle)
+--   SUPER + = / -          -> zoom in / out around the cursor (BackSpace: reset)
 --   SUPER+CTRL+SHIFT+ALT+M -> exit hyprland (double press to confirm)
 --
 -- macOS parity is positional: ⌘ sits where ALT sits on PC, so ⌘-chords
 -- map to ALT-chords with the same physical keys:
 --   ALT + SPACE           -> menu        (⌘ Space Spotlight)
---   ALT + SHIFT + 3/4/5   -> screenshots (⌘ ⇧ 3/4/5)
+--   ALT + SHIFT + 3/4/5   -> screenshots (⌘ ⇧ 3/4/5; 2: OCR a region)
 --   CTRL + ALT + Q        -> lock        (⌃ ⌘ Q)
 --   SUPER + SPACE         -> keyboard layout (Windows-like, xkb win_space_toggle)
 
@@ -66,6 +79,7 @@ hl.bind(l..'SHIFT + Q', hl.dsp.window.kill())
 hl.bind(l..'CTRL + ALT + M', hl.dsp.exec_raw(SCRIPTS..'confirm_exit.sh'))
 hl.bind(l..'SHIFT + F', hl.dsp.window.float({ action = 'toggle' }))
 hl.bind(l..'P', hl.dsp.window.pseudo())
+hl.bind(l..'E', hl.dsp.layout('togglesplit')) -- dwindle only
 -- pin: window follows across workspaces; floats tiled windows first (pin only
 -- works on floating), and re-tiles on unpin only if the pin floated it
 local pin_floated = {}
@@ -115,11 +129,13 @@ hl.bind(l..'CTRL + S', hl.dsp.exec_raw(TERMINAL..' -e btop'))
 hl.bind(l..'CTRL + P', hl.dsp.exec_raw('hyprpicker -a'))
 hl.bind(l..'CTRL + Z', hl.dsp.exec_raw(PDF_VIEWER))
 hl.bind(l..'CTRL + H', hl.dsp.exec_cmd(MENU..' -m clipboard'))
+hl.bind(l..'CTRL + Tab', hl.dsp.exec_cmd(MENU..' -m windows')) -- window switcher
 
 -- screenshots (macOS ⌘ ⇧ 3/4/5: screen / region / window)
 hl.bind('ALT + SHIFT + 3', hl.dsp.exec_raw(SCRIPTS..'screenshot.sh output '.. SCREENSHOTS_DIR))
 hl.bind('ALT + SHIFT + 4', hl.dsp.exec_raw(SCRIPTS..'screenshot.sh region '.. SCREENSHOTS_DIR))
 hl.bind('ALT + SHIFT + 5', hl.dsp.exec_raw(SCRIPTS..'screenshot.sh window '.. SCREENSHOTS_DIR))
+hl.bind('ALT + SHIFT + 2', hl.dsp.exec_raw(SCRIPTS..'screenshot.sh ocr')) -- region's text to the clipboard
 -- replay clips: the last minute / the last 10 minutes of the game's buffer
 hl.bind('ALT + SHIFT + 6', hl.dsp.exec_raw(SCRIPTS..'replay_save.sh 1m'))
 hl.bind('ALT + SHIFT + 7', hl.dsp.exec_raw(SCRIPTS..'replay_save.sh 10m'))
@@ -129,10 +145,19 @@ hl.bind(l..'H', hl.dsp.focus({ direction = 'l' }))
 hl.bind(l..'L', hl.dsp.focus({ direction = 'r' }))
 hl.bind(l..'K', hl.dsp.focus({ direction = 'u' }))
 hl.bind(l..'J', hl.dsp.focus({ direction = 'd' }))
+-- urgent window, else the last focused one (focus_on_activate is off)
+hl.bind(l..'U', hl.dsp.focus({ urgent_or_last = true }))
+
+-- move window
+hl.bind(l..'ALT + H', hl.dsp.window.move({ direction = 'l' }))
+hl.bind(l..'ALT + L', hl.dsp.window.move({ direction = 'r' }))
+hl.bind(l..'ALT + K', hl.dsp.window.move({ direction = 'u' }))
+hl.bind(l..'ALT + J', hl.dsp.window.move({ direction = 'd' }))
 
 -- workspace navigation
 hl.bind(l..'SHIFT + H', hl.dsp.focus({ workspace = 'e-1' }))
 hl.bind(l..'SHIFT + L', hl.dsp.focus({ workspace = 'e+1' }))
+hl.bind(l..'Tab',       hl.dsp.focus({ workspace = 'previous' }))
 for i = 1, 9 do
 	hl.bind(l..i,             hl.dsp.focus({ workspace = i }))
 	hl.bind(l..'SHIFT + '..i, hl.dsp.window.move({ workspace = i }))
@@ -143,6 +168,9 @@ hl.bind(l..'SHIFT + 0', hl.dsp.window.move({ workspace = 10 }))
 -- monitor focus
 hl.bind(l..'CTRL + SHIFT + H', hl.dsp.focus({ monitor = '-1' }))
 hl.bind(l..'CTRL + SHIFT + L', hl.dsp.focus({ monitor = '+1' }))
+-- move window to the previous / next monitor
+hl.bind(l..'CTRL + ALT + H', hl.dsp.window.move({ monitor = '-1' }))
+hl.bind(l..'CTRL + ALT + L', hl.dsp.window.move({ monitor = '+1' }))
 
 -- special workspaces (drawers), mnemonic letters
 hl.bind(l..'S',         hl.dsp.workspace.toggle_special('magic')) -- Scratch
@@ -175,11 +203,26 @@ hl.bind(l..'mouse_up',   hl.dsp.focus({ workspace = 'e-1' }))
 hl.bind(l..'mouse:272', hl.dsp.window.drag(),   { mouse = true })
 hl.bind(l..'mouse:273', hl.dsp.window.resize(), { mouse = true })
 
--- volume and screen brightness (repeating + locked)
-hl.bind('XF86AudioRaiseVolume',          hl.dsp.exec_raw('wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+'), { locked = true, repeating = true })
-hl.bind('XF86AudioLowerVolume',          hl.dsp.exec_raw('wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-'),      { locked = true, repeating = true })
-hl.bind('XF86AudioMute',                 hl.dsp.exec_raw('wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'),     { locked = true, repeating = true })
-hl.bind('XF86AudioMicMute',              hl.dsp.exec_raw('wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'),   { locked = true, repeating = true })
+-- zoom around the cursor (animated by zoomFactor in animations.lua)
+local function zoom(mult)
+	return function()
+		local factor = mult and hl.get_config('cursor.zoom_factor') * mult or 1
+		hl.config({ cursor = { zoom_factor = math.min(math.max(factor, 1), 10) } })
+	end
+end
+hl.bind(l..'equal',     zoom(1.25),     { repeating = true })
+hl.bind(l..'minus',     zoom(1 / 1.25), { repeating = true })
+hl.bind(l..'BackSpace', zoom())
+
+-- volume and screen brightness (repeating + locked). swayosd changes the
+-- volume and shows it; plain wpctl where it is missing or its server is down
+local function osd(args, fallback)
+	return hl.dsp.exec_raw('command -v swayosd-client >/dev/null && swayosd-client '..args..' || '..fallback)
+end
+hl.bind('XF86AudioRaiseVolume',          osd('--output-volume +1 --max-volume 100', 'wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+'), { locked = true, repeating = true })
+hl.bind('XF86AudioLowerVolume',          osd('--output-volume -1',                  'wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-'),      { locked = true, repeating = true })
+hl.bind('XF86AudioMute',                 osd('--output-volume mute-toggle',         'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'),     { locked = true, repeating = true })
+hl.bind('XF86AudioMicMute',              osd('--input-volume mute-toggle',          'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'),   { locked = true, repeating = true })
 hl.bind('XF86MonBrightnessUp',           hl.dsp.exec_raw(SCRIPTS..'brightness.sh inc'),  { locked = true, repeating = true })
 hl.bind('XF86MonBrightnessDown',         hl.dsp.exec_raw(SCRIPTS..'brightness.sh dec'),  { locked = true, repeating = true })
 hl.bind('SHIFT + XF86MonBrightnessUp',   hl.dsp.exec_raw(SCRIPTS..'brightness.sh max'),  { locked = true })

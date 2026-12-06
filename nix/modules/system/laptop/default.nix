@@ -114,6 +114,20 @@ in
 		});
 	'';
 
+	# Low battery, said out loud: a notification at 20% and a critical one,
+	# which swaync keeps on screen, at 10%. Nothing more: the danger level
+	# (-d), where batsignal would run a command, is off, sleeping is the
+	# business of the units above. Here and not in the home modules because
+	# this file is what a host with a battery imports. GNOME warns by itself,
+	# so the unit is for the Hyprland session only.
+	home-manager.users.${config.dotfiles.user} = {
+		services.batsignal = {
+			enable = true;
+			extraArgs = [ "-w" "20" "-c" "10" "-d" "0" ];
+		};
+		systemd.user.services.batsignal.Unit.ConditionEnvironment = "XDG_CURRENT_DESKTOP=Hyprland";
+	};
+
 # The attribute appears when ideapad_acpi binds, hence bind as well as add.
 # The second rule: a mains supply reporting offline starts the unit above.
 	services.udev.extraRules = ''

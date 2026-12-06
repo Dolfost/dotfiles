@@ -38,7 +38,7 @@ case $1 in
 	*)         sed -n '2,15p' "$0"; exit 1                 ;;
 esac
 
-value= # resulting percent, shown as the notification progress bar
+value= # resulting percent, shown as the OSD / notification progress bar
 
 # internal panel
 if command -v brightnessctl >/dev/null && [ -n "$(ls /sys/class/backlight 2>/dev/null)" ]; then
@@ -60,17 +60,32 @@ if command -v ddcutil >/dev/null; then
 	fi
 fi
 
+[ -n "$value" ] || exit 0
+
+# A held-down key runs several of these at once, ddcutil being slow. From
+# here on they go one at a time: swayosd-client sends the icon, the bar and
+# the text as separate messages, and those of concurrent clients interleave
+# into an OSD with parts missing or piled up; the notification below has its
+# own race, described there.
+id_file=${XDG_RUNTIME_DIR:-/tmp}/brightness-notify-id
+exec 9>>"$id_file"
+flock 9
+
+# swayosd draws the level as an OSD, the same one the volume keys get. Its
+# client fails when the server is not running, and the notification below
+# takes over, as it does where swayosd is not installed.
+if command -v swayosd-client >/dev/null &&
+	swayosd-client --custom-icon display-brightness-symbolic \
+		--custom-progress "$(awk -v v="$value" 'BEGIN { printf "%.2f", v / 100 }')" \
+		--custom-progress-text "$value%" 2>/dev/null; then
+	exit 0
+fi
+
 # -e (transient) keeps every repeat out of the notification-center history.
 # swaync only replaces notifications by IDs it assigned itself, so a fixed -r
 # value stacks a new popup per keypress: persist the ID that -p prints and feed
-# it back on the next run instead. flock serializes concurrent runs from a
-# held-down key so they can't race past the file and each spawn their own
-# popup.
-id_file=${XDG_RUNTIME_DIR:-/tmp}/brightness-notify-id
-if [ -n "$value" ]; then
-	exec 9>>"$id_file"
-	flock 9
-	id=$(cat "$id_file")
-	notify-send -p -e -u low -t 1500 -a brightness -h int:value:"$value" \
-		${id:+-r "$id"} '󰃝  Brightness' > "$id_file"
-fi
+# it back on the next run instead. The lock above keeps concurrent runs from
+# racing past the file and each spawning their own popup.
+id=$(cat "$id_file")
+notify-send -p -e -u low -t 1500 -a brightness -h int:value:"$value" \
+	${id:+-r "$id"} '󰃝  Brightness' > "$id_file"
