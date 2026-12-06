@@ -62,13 +62,15 @@ fi
 # after that.
 #
 # satty: Enter or the copy button copies the result and saves it next to the
-# original, which stays as it was.
+# original, which stays as it was. --resize smart: without it the
+# window is the size of the shot, a whole screen for a whole screen, which
+# as a float (rules.lua satty-float) covers everything.
 {
 	action=$(notify-send -u low -t 8000 -a screenshot -i "$dir/$file" \
 		-A annotate=Annotate \
 		"󰹑  $label screenshot" "Saved and copied to clipboard")
 	[ "$action" = annotate ] || exit 0
-	exec satty --filename "$dir/$file" \
+	exec satty --resize smart --filename "$dir/$file" \
 		--output-filename "$dir/${file%.png} annotated.png" \
 		--copy-command wl-copy \
 		--actions-on-enter save-to-clipboard,save-to-file,exit \

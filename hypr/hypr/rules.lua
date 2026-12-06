@@ -53,14 +53,23 @@ hl.window_rule {
 	center = true,
 }
 
--- The settings windows the waybar modules open on click (volume, bluetooth,
--- network) are small dialogs, not something to tile.
+-- The TUIs the waybar modules open on click (volume, bluetooth, network;
+-- waybar/config.jsonc) are small dialogs, not something to tile.
 hl.window_rule {
 	name = 'bar-utilities-float',
-	-- pavucontrol is org.pulseaudio.pavucontrol since its GTK4 port (6.x)
-	match = { class = '^((org\\.pulseaudio\\.)?pavucontrol|blueberry\\.py|nm-connection-editor)$' },
+	match = { class = '^bar-utility$' },
 	float = true,
 	size = '900 600',
+	center = true,
+}
+
+-- satty, the Annotate button of screenshot.sh: a shot to draw on, not a
+-- window to keep.
+hl.window_rule {
+	name = 'satty-float',
+	match = { class = '^com\\.gabm\\.satty$' },
+	float = true,
+	size = '80% 80%',
 	center = true,
 }
 
@@ -122,10 +131,11 @@ hl.workspace_rule { workspace = 'special:chat', layout = 'master' }
 hl.workspace_rule { workspace = 's[true]', gaps_out = 12, gaps_in = 4 }
 
 -- The keyring unlock prompt delays Element's window past the exec-time
--- workspace assignment in autostart, so pin it by class instead.
+-- workspace assignment in autostart, so pin it by class instead. The class
+-- was "element" before it became the desktop entry's name.
 hl.window_rule {
 	name = 'element-to-work',
-	match = { class = '^element$' },
+	match = { class = '^element(-desktop)?$' },
 	workspace = 'special:work silent',
 }
 
@@ -134,7 +144,8 @@ hl.window_rule {
 -- assignment.
 hl.window_rule {
 	name = 'obsidian-to-notes',
-	match = { class = '^md\\.Obsidian$' },
+	-- md.Obsidian in older builds
+	match = { class = '^md\\.(obsidian\\.)?Obsidian$' },
 	workspace = 'special:notes silent',
 }
 hl.window_rule {

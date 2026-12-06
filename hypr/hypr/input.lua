@@ -64,7 +64,7 @@ local l = 'SUPER + '
 --   SUPER + U              -> urgent window, else the last focused one
 --   SUPER + E              -> flip the split of the focused window (dwindle)
 --   SUPER + = / -          -> zoom in / out around the cursor (BackSpace: reset)
---   SUPER+CTRL+SHIFT+ALT+M -> exit hyprland (double press to confirm)
+--   SUPER + CTRL + ALT + M -> exit hyprland (double press to confirm)
 --
 -- macOS parity is positional: ⌘ sits where ALT sits on PC, so ⌘-chords
 -- map to ALT-chords with the same physical keys:

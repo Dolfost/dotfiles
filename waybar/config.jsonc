@@ -161,8 +161,9 @@
 			"headset": "󰋎",
 			"default": ["󰕿", "󰖀", "󰕾"]
 		},
-		"on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-		"on-click-right": "pavucontrol -t 3"
+		"on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+		// the TUIs of SUPER+CTRL+A/B/W (hypr/input.lua), floated by class (hypr/rules.lua)
+		"on-click-right": "wezterm start --class bar-utility -- pulsemixer"
 	},
 
 	"bluetooth": {
@@ -173,7 +174,7 @@
 		"tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
 		"tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
 		"tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%",
-		"on-click": "blueberry"
+		"on-click": "wezterm start --class bar-utility -- sh -c 'rfkill unblock bluetooth; exec bluetui'"
 	},
 
 	"network": {
@@ -184,7 +185,7 @@
 		"tooltip-format": "{ifname}: {ipaddr}\n󰅧 {bandwidthUpBytes}  󰅢 {bandwidthDownBytes}",
 		"tooltip-format-wifi": "{essid} {signalStrength}%\n󰅧 {bandwidthUpBytes}  󰅢 {bandwidthDownBytes}",
 		"interval": 2,
-		"on-click": "nm-connection-editor"
+		"on-click": "wezterm start --class bar-utility -- sh -c 'rfkill unblock wlan; exec impala'"
 	},
 
 	// no-op on aorus (no battery), populated on loq
