@@ -47,7 +47,9 @@
 	dotfiles.gaming.gscope.defaults = {
 		GAMESCOPE = 0;
 		MANGOHUD_EXTRA = "gpu_list=0"; # show only discrete graphics
-		REPLAY = 180; # rolling clip buffer for every game; ALT+SHIFT+6 saves
+		REPLAY = 1800; # rolling clip buffer for every game; ALT+SHIFT+6/7 save
+		REPLAY_STORAGE = "disk"; # half an hour is too much for RAM; replays sit on an HDD
+		REPLAY_MIC = "easyeffects_source"; # the mic as Discord hears it
 	};
 
 	dotfiles.gaming.gsr = {

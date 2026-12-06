@@ -120,7 +120,9 @@ hl.bind(l..'CTRL + H', hl.dsp.exec_cmd(MENU..' -m clipboard'))
 hl.bind('ALT + SHIFT + 3', hl.dsp.exec_raw(SCRIPTS..'screenshot.sh output '.. SCREENSHOTS_DIR))
 hl.bind('ALT + SHIFT + 4', hl.dsp.exec_raw(SCRIPTS..'screenshot.sh region '.. SCREENSHOTS_DIR))
 hl.bind('ALT + SHIFT + 5', hl.dsp.exec_raw(SCRIPTS..'screenshot.sh window '.. SCREENSHOTS_DIR))
-hl.bind('ALT + SHIFT + 6', hl.dsp.exec_raw('pkill -USR1 -f "gpu-screen-recorder [-]w"'))
+-- replay clips: the last minute / the last 10 minutes of the game's buffer
+hl.bind('ALT + SHIFT + 6', hl.dsp.exec_raw(SCRIPTS..'replay_save.sh 1m'))
+hl.bind('ALT + SHIFT + 7', hl.dsp.exec_raw(SCRIPTS..'replay_save.sh 10m'))
 
 -- move focus
 hl.bind(l..'H', hl.dsp.focus({ direction = 'l' }))

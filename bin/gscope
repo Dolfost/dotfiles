@@ -26,9 +26,17 @@ BACKEND=""     # nested backend override; NVIDIA compositing needs "sdl" - the
                # there (ValveSoftware/gamescope#2081)
 GRAB=1         # 0: drop --force-grab-cursor (stalls with the sdl backend)
 REPLAY=0       # seconds of gameplay kept in a rolling gpu-screen-recorder
-               # buffer, saved as a clip on SIGUSR1 (ALT+SHIFT+6). 0: off.
+               # buffer; ALT+SHIFT+6 saves its last minute, ALT+SHIFT+7 its last
+               # 10 (hypr/hypr/scripts/replay_save.sh). 0: off.
                # Captures the same monitor the game is detected/placed on.
 REPLAY_FPS=60  # replay recording framerate, independent of the game's
+REPLAY_STORAGE=ram  # disk: keep the buffer in a file under REPLAY_DIR, for
+               # buffers too long for memory. Constant writes, so for hosts
+               # whose REPLAY_DIR is not on an SSD.
+REPLAY_MIC=""  # audio source mixed into the replay's one track next to the
+               # desktop audio, e.g. easyeffects_source for the processed mic
+               # (names: gpu-screen-recorder --list-audio-devices). It records
+               # whenever the buffer runs, muted in a call or not. Empty: none.
 MANGOHUD_EXTRA=""  # comma-separated MangoHud params layered over MangoHud.conf,
 									 # for host hardware knowledge (e.g. gpu_list=0 to pin stats to
 									 # one GPU on multi-GPU machines; pci_dev won't work here - the
@@ -103,7 +111,8 @@ if [[ "$REPLAY" != 0 ]] && command -v gpu-screen-recorder >/dev/null; then
 	UNIT="gscope-replay-$$"
 	systemd-run --user --collect --quiet --unit="$UNIT" \
 		gpu-screen-recorder -w "${OUTPUT:-screen}" -f "$REPLAY_FPS" \
-		-a default_output -r "$REPLAY" -c mp4 \
+		-a "default_output${REPLAY_MIC:+|$REPLAY_MIC}" -r "$REPLAY" -c mp4 \
+		-replay-storage "$REPLAY_STORAGE" \
 		-o "${REPLAY_DIR:-$HOME/Videos/Replays}"
 	setsid -f bash -c \
 		"while kill -0 $$ 2>/dev/null; do sleep 5; done; systemctl --user stop $UNIT" \

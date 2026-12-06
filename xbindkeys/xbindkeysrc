@@ -13,3 +13,11 @@
 
 "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     XF86AudioMute
+
+# Replay clips from the pad: bind a Steam Input chord to the same keys as the
+# keyboard (hypr/hypr/input.lua) and it lands here.
+"$HOME/.config/hypr/hypr/scripts/replay_save.sh 1m"
+    Alt+Shift + 6
+
+"$HOME/.config/hypr/hypr/scripts/replay_save.sh 10m"
+    Alt+Shift + 7
