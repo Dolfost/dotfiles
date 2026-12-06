@@ -1,0 +1,8 @@
+#!/bin/sh
+# gpu-screen-recorder -sc hook for bin/gscope's replay buffer: puts the game in
+# the clip's name, "Replay_<date>.mp4" -> "<game> <date>.mp4". gscope passes
+# the name in GSCOPE_GAME; the recorder passes the saved file and its type.
+
+[ "$2" = replay ] && [ -n "$GSCOPE_GAME" ] || exit 0
+file=$(basename "$1")
+mv -n -- "$1" "$(dirname "$1")/$GSCOPE_GAME ${file#Replay_}"

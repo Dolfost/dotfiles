@@ -108,11 +108,27 @@ MANGOHUD_CONFIG="read_cfg,fps_limit=$((REFRESH - 3))"
 export MANGOHUD_CONFIG
 
 if [[ "$REPLAY" != 0 ]] && command -v gpu-screen-recorder >/dev/null; then
+	# The game's name for the clips, from its Steam manifest, minus what is
+	# awkward in a file name. Unknown (not a Steam game): clips keep the
+	# recorder's "Replay_" name.
+	GAME=""
+	if [[ -n "$SteamAppId" ]]; then
+		while read -r lib; do
+			manifest="$lib/steamapps/appmanifest_$SteamAppId.acf"
+			[[ -r "$manifest" ]] || continue
+			GAME=$(sed -n 's/^[[:space:]]*"name"[[:space:]]*"\(.*\)"$/\1/p' "$manifest" \
+				| head -n 1 | sed 's/[™®©]//g; s|[/:\\]| |g; s/  */ /g; s/^ //; s/ $//')
+			break
+		done < <(sed -n 's/^[[:space:]]*"path"[[:space:]]*"\(.*\)"$/\1/p' \
+			"$HOME/.local/share/Steam/steamapps/libraryfolders.vdf" 2>/dev/null)
+	fi
 	UNIT="gscope-replay-$$"
 	systemd-run --user --collect --quiet --unit="$UNIT" \
+		--setenv=GSCOPE_GAME="$GAME" \
 		gpu-screen-recorder -w "${OUTPUT:-screen}" -f "$REPLAY_FPS" \
 		-a "default_output${REPLAY_MIC:+|$REPLAY_MIC}" -r "$REPLAY" -c mp4 \
 		-replay-storage "$REPLAY_STORAGE" \
+		-sc "$(dirname "$(readlink -f "$0")")/gscope-replay-name" \
 		-o "${REPLAY_DIR:-$HOME/Videos/Replays}"
 	setsid -f bash -c \
 		"while kill -0 $$ 2>/dev/null; do sleep 5; done; systemctl --user stop $UNIT" \
