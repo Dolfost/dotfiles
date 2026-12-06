@@ -1,5 +1,5 @@
 {
-	description = "NixOS + home-manager configuration";
+	description = "NixOS + nix-darwin + home-manager configuration";
 
 	inputs = {
 		nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -8,6 +8,15 @@
 			url = "github:nix-community/home-manager/release-26.05";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+		# The Mac's system half (nix/hosts/mac), what NixOS is to the others.
+		# Its release branch has to match nixpkgs'.
+		nix-darwin = {
+			url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
+		# Homebrew itself on the Mac (nix/hosts/mac/homebrew), at the version
+		# this pins. `nix flake update nix-homebrew` moves to a newer one.
+		nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 		sops-nix = {
 			url = "github:Mic92/sops-nix";
 			inputs.nixpkgs.follows = "nixpkgs";
@@ -82,6 +91,11 @@
 			tissot = utils.make_host "tissot";
 			# The portable install on the USB NVMe, see nix/hosts/stick.
 			stick = utils.make_host "stick";
+		};
+		darwinConfigurations = {
+			# The MacBook Air, see nix/hosts/mac. Under its hostname, which there
+			# is the tailscale name: darwin-rebuild looks the machine up by it.
+			dmac = utils.make_darwin "mac";
 		};
 		homeConfigurations = {
 			vladyslav = utils.make_home "vladyslav";

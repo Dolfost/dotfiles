@@ -61,7 +61,8 @@ let
 		stick = {
 			syncthing_id = "6I3E2CU-DPLPCF2-LTGR3AL-4OQYNK3-3WUOSEE-OXEHE7B-P4I2BEF-526YSA6";
 		};
-		# Not managed from here; only a syncthing peer.
+		# The MacBook Air, under nix-darwin (nix/hosts/mac). Its syncthing is not
+		# part of that: Homebrew's, with an identity it made itself.
 		mac = {
 			syncthing_id = "46KBBNV-OAK4LJA-2FX7BNV-EIXWRIW-XTLQSTM-PE4GJB5-EPIV33Q-64B5BQ7";
 		};
