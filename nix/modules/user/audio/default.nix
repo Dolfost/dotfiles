@@ -35,7 +35,8 @@ in
 
 	config = lib.mkMerge [
 		{
-			home.packages = with pkgs; [ coppwr ];
+			# A PipeWire patchbay: nothing for it to show on the Mac.
+			home.packages = lib.optionals pkgs.stdenv.isLinux [ pkgs.coppwr ];
 		}
 		(lib.mkIf config.dotfiles.audio.enable {
 			services.easyeffects.enable = true;

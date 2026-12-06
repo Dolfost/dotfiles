@@ -1,5 +1,6 @@
 # AI coding agents: herdr (the multiplexer that tracks them), Claude Code,
-# Pi, and Hermes talking to DeepSeek on DeepInfra. Always on, like the shell.
+# Pi, and Hermes talking to DeepSeek on DeepInfra. Always on, like the shell
+# (Hermes not on the Mac, see below).
 #
 # The DeepInfra key lives in sops (deepinfra_api_key) and reaches Hermes
 # through the hermes.env template rendered on the host side
@@ -64,8 +65,11 @@ in
 	# wiki.nix) over ssh.
 	home.file.".claude/skills/wiki" = link "claude/skills/wiki";
 
-	programs.hermes-agent.enable = true;
-	services.hermes-agent = {
+	# Hermes on Linux only. Its flake pins one hash for the pnpm store all its
+	# frontends install from (nix/pnpm-deps-hash), and on macOS the store
+	# comes out with another, so the package does not build there.
+	programs.hermes-agent.enable = pkgs.stdenv.isLinux;
+	services.hermes-agent = lib.mkIf pkgs.stdenv.isLinux {
 		enable = true;
 		settings.model = {
 			provider = "deepinfra";

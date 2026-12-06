@@ -1,6 +1,6 @@
 # Shell and editor config links. Always on - every account that gets a home
 # gets a shell.
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 
 let
 	link = config.lib.dotfiles.link;
@@ -27,16 +27,20 @@ in
 		nix-direnv.enable = true;
 	};
 
-	systemd.user.services."zellij@" = {
-		Unit = {
-			Description = "Zellij session %i";
-			After = [ "graphical-session.target" ];
-		};
-		Service = {
-			Type = "forking";
-			Environment = [ "TERM=xterm-256color" "COLORTERM=truecolor" ];
-			ExecStart = "${unstable.zellij}/bin/zellij attach --create-background %i";
-			ExecStop = "-${unstable.zellij}/bin/zellij kill-session %i";
+	# Linux only: the Mac has no systemd user manager, and zj is a plain
+	# attach there.
+	systemd.user.services = lib.mkIf pkgs.stdenv.isLinux {
+		"zellij@" = {
+			Unit = {
+				Description = "Zellij session %i";
+				After = [ "graphical-session.target" ];
+			};
+			Service = {
+				Type = "forking";
+				Environment = [ "TERM=xterm-256color" "COLORTERM=truecolor" ];
+				ExecStart = "${unstable.zellij}/bin/zellij attach --create-background %i";
+				ExecStop = "-${unstable.zellij}/bin/zellij kill-session %i";
+			};
 		};
 	};
 
