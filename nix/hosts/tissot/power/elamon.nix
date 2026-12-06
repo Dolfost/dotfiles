@@ -24,6 +24,9 @@
 # switch and set exactly what ./dashboard.nix lists (nutflow's
 # control.allow there): both AC groups, USB, the beeper, the charge limits,
 # the charging power and the screen. 12 V (the router) stays out of reach.
+# Among the outlets' switches is one of ours, "Keep AC 2 on": ./saver.nix's
+# flag, set and read through its script (an action, and a source for the
+# switch's state).
 # It logs in to nutflow as the NUT user elamon, whose
 # password is made here on first boot and never leaves the phone.
 { config, inputs, lib, pkgs, dashboardScripts, acSaver, ... }:
@@ -64,8 +67,33 @@ let
 	# phones may not change (they would be left out anyway).
 	unused = [ "solar" "solar1" "solar2" "xboost" "ac_timeout" ];
 	trim = widgets: map
-		(w: w // lib.optionalAttrs (w ? widgets) { widgets = trim w.widgets ++ (extra.${w.id or ""} or [ ]); })
+		(orig: let w = replace.${orig.id or ""} or orig; in
+			w // (tweak.${w.id or ""} or { }) // lib.optionalAttrs (w ? widgets) { widgets = trim w.widgets ++ (extra.${w.id or ""} or [ ]); })
 		(lib.filter (w: !lib.elem (w.id or "") unused) widgets);
+	# Put in place of the standard one, by id. The outlets: the standard group
+	# repeats one switch for every outlet nutflow lets be switched, and
+	# anything added to it would be repeated too, so it is written out: the
+	# three groups ./dashboard.nix allows (the USB ports are one switch to the
+	# station), with the Keep switch under AC 2, whose outage cycling it stops.
+	outlet = n: label: { id = "outlet_${toString n}"; type = "toggle"; inherit label;
+		value = "eco.outlet.${toString n}.status"; action = "nut.command.eco"; param = "cmd";
+		on = "outlet.${toString n}.load.on"; off = "outlet.${toString n}.load.off";
+		map = { on = "outlet.${toString n}.load.on"; off = "outlet.${toString n}.load.off"; }; };
+	replace.switches = {
+		id = "switches"; type = "group"; label = "Outlets"; icon = "power"; collapsed = true;
+		widgets = [
+			(outlet 1 "AC 1 · aorus and the desk")
+			(outlet 2 "AC 2 · the fridge")
+			# ./saver.nix leaves AC 2 alone in an outage while this is on.
+			{ id = "ac2_keep"; type = "toggle"; label = "Keep AC 2 on in an outage"; icon = "power";
+				value = "saver.text"; action = "ac2-keep"; param = "state"; on = "on"; off = "off"; }
+			(outlet 3 "USB ports")
+		];
+	};
+	# Changed where they are, by id. (The dashboard editor in the app writes a
+	# whole copy of the tab to ~/.config/elamon/elamond.d/zz-editor.toml, which
+	# then hides this one; a change made there belongs here instead.)
+	tweak.power = { legend = "both"; span = 2; }; # the outage timeline: half a row, each state's time and share
 	# Its order, but what is looked at least last: the graphs, the details,
 	# then nutflow's buttons and the station's settings. Those and the outlets'
 	# switches go one to a row (their labels do not fit two columns).
@@ -171,6 +199,15 @@ in
 			# drawn from 10-second points, up to 30 days from 5-minute ones.
 			history.ranges = [ "1h" "6h" "12h" "24h" "2d" "3d" "5d" "7d" "30d" "1y" "all" ];
 
+			# The Keep AC 2 on switch's state, "on" or "off": read while the
+			# EcoFlow tab is open, soon after a tap too.
+			sources.saver = {
+				kind = "command";
+				command = [ "${acSaver.keep-ac2}" ];
+				format = "text";
+				interval = 2;
+			};
+
 			sources.eco = {
 				kind = "nut";
 				ups = "ups";
@@ -209,6 +246,11 @@ in
 				aorus-hibernate = {
 					name = "Hibernate aorus now"; icon = "moon"; unlock = true; timeout = 15;
 					command = aorus "hibernate";
+				};
+				ac2-keep = {
+					name = "Keep AC 2 on"; icon = "power"; confirm = false; timeout = 5;
+					command = [ "${acSaver.keep-ac2}" "{state}" ];
+					params.state = { choices = [ "on" "off" ]; labels = { on = "Kept on"; off = "As the saver sees fit"; }; };
 				};
 				ups-vars = {
 					name = "Every variable"; icon = "terminal"; confirm = false; timeout = 10;

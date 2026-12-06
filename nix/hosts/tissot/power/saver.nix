@@ -31,6 +31,13 @@
 # powers on with it, there is no telling the firmware otherwise, and
 # hibernates again by itself two minutes later while its screen stays locked.
 #
+# For a fridge that must not pause (a hot day, a freezer full of fresh food),
+# the "Keep AC 2 on" switch (./elamon.nix, in the station's settings) leaves a
+# flag here: while it is there AC 2 is not cycled, and one cut here is switched
+# on again at once. It is the fridge's say, not the grid's, so it stays set
+# through outages and grid returns until switched off; a reboot of the
+# container drops it with the rest of /run.
+#
 # What was switched off here is marked in /var/lib/ac-saver, so only that is
 # switched back on (a group switched off by hand stays off), and a restart
 # or a reboot in the middle loses nothing but the fridge's two minutes.
@@ -53,12 +60,23 @@ let
 	tick = 10; # seconds
 	runDir = "/run/ac-saver";
 	wakeFlag = "${runDir}/wake";
+	keepFlag = "${runDir}/keep-ac2";
 	aorusState = "/run/ups-state/aorus.yaml";
 	tokenFile = config.sops.secrets."ntfy/token".path;
 
 	# For the Wake button: AC 1 on, should it be off.
 	ask-ac1 = pkgs.writeShellScript "ac-saver-ask-ac1" ''
 		${pkgs.coreutils}/bin/touch ${wakeFlag}
+	'';
+	# For the Keep AC 2 on switch: `keep-ac2 on|off` sets it, `keep-ac2` alone
+	# prints which it is (the switch's state, read as a source of elamond's).
+	keep-ac2 = pkgs.writeShellScript "ac-saver-keep-ac2" ''
+		case "''${1:-}" in
+			on) ${pkgs.coreutils}/bin/touch ${keepFlag} ;;
+			off) ${pkgs.coreutils}/bin/rm -f ${keepFlag} ;;
+			"") if [ -e ${keepFlag} ]; then echo on; else echo off; fi ;;
+			*) echo "keep-ac2: on, off or nothing, not '$1'" >&2; exit 2 ;;
+		esac
 	'';
 
 	saver = pkgs.writeShellScript "ac-saver" ''
@@ -116,25 +134,30 @@ let
 
 				case "$(var outlet.2.status)" in
 				on)
-					[ -n "$on_since" ] || on_since=$now
-					watts=$(var outlet.2.realpower)
-					if [ -n "$watts" ]; then
-						if [ "''${watts%.*}" -gt ${toString ac2.idleWatts} ]; then
-							ran=1; idle_since=""
-						elif [ -z "$idle_since" ]; then
-							idle_since=$now
-						fi
-					fi
-					over=""
-					if [ -n "$ran" ]; then
-						[ -n "$idle_since" ] && [ $((now - idle_since)) -ge ${toString (ac2.idleFor * 60)} ] && over=1
-					else
-						[ $((now - on_since)) -ge ${toString (ac2.settle * 60)} ] && over=1
-					fi
-					if [ -n "$over" ] && switch 2 off; then
-						echo "$now" > $state/ac2-cut
-						echo "AC 2 off for ${toString ac2.every} min''${ran:+, the fridge is done}"
+					# Kept on: not watched, so the switch off starts the fridge's run afresh.
+					if [ -e ${keepFlag} ]; then
 						forget
+					else
+						[ -n "$on_since" ] || on_since=$now
+						watts=$(var outlet.2.realpower)
+						if [ -n "$watts" ]; then
+							if [ "''${watts%.*}" -gt ${toString ac2.idleWatts} ]; then
+								ran=1; idle_since=""
+							elif [ -z "$idle_since" ]; then
+								idle_since=$now
+							fi
+						fi
+						over=""
+						if [ -n "$ran" ]; then
+							[ -n "$idle_since" ] && [ $((now - idle_since)) -ge ${toString (ac2.idleFor * 60)} ] && over=1
+						else
+							[ $((now - on_since)) -ge ${toString (ac2.settle * 60)} ] && over=1
+						fi
+						if [ -n "$over" ] && switch 2 off; then
+							echo "$now" > $state/ac2-cut
+							echo "AC 2 off for ${toString ac2.every} min''${ran:+, the fridge is done}"
+							forget
+						fi
 					fi
 					;;
 				off)
@@ -142,7 +165,9 @@ let
 					# Ours to switch back on only if it was ours to switch off.
 					if [ -e $state/ac2-cut ]; then
 						at=$(cat $state/ac2-cut); [ -n "$at" ] || at=$now
-						if [ $((now - at)) -ge ${toString (ac2.every * 60)} ]; then
+						if [ -e ${keepFlag} ]; then
+							switch 2 on && rm -f $state/ac2-cut && echo "AC 2 on, kept on"
+						elif [ $((now - at)) -ge ${toString (ac2.every * 60)} ]; then
 							switch 2 on && rm -f $state/ac2-cut && echo "AC 2 on, for the fridge"
 						fi
 					fi
@@ -202,9 +227,9 @@ in
 		message = "hosts/tissot/power/saver: a compressor wants at least 5 minutes off before it starts again.";
 	}];
 
-	_module.args.acSaver = { inherit ask-ac1; };
+	_module.args.acSaver = { inherit ask-ac1 keep-ac2; };
 
-	# The flag is the Wake button's to leave, so ours to write.
+	# The flags are the Wake button's and the Keep switch's to leave, so ours to write.
 	systemd.tmpfiles.rules = [ "d ${runDir} 0775 root ${config.users.users.${user}.group} -" ];
 
 	systemd.services.ac-saver = {
