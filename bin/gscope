@@ -29,7 +29,11 @@ REPLAY=0       # seconds of gameplay kept in a rolling gpu-screen-recorder
                # buffer; ALT+SHIFT+6 saves its last minute, ALT+SHIFT+7 its last
                # 10 (hypr/hypr/scripts/replay_save.sh). 0: off.
                # Captures the same monitor the game is detected/placed on.
-REPLAY_FPS=60  # replay recording framerate, independent of the game's
+REPLAY_FPS=""  # replay recording framerate. Empty: the monitor's refresh rate,
+               # so every frame the game can show is in the clip. It is a
+               # ceiling, not a fill: the recorder runs variable-rate, so a
+               # game below it adds no duplicate frames. A number caps it
+               # lower, for a smaller buffer.
 REPLAY_STORAGE=ram  # disk: keep the buffer in a file under REPLAY_DIR, for
                # buffers too long for memory. Constant writes, so for hosts
                # whose REPLAY_DIR is not on an SSD.
@@ -83,6 +87,7 @@ if [[ -n "$SteamAppId" && -r "$HOME/.config/gscope/$SteamAppId.env" ]]; then
 fi
 
 REFRESH=$(printf "%.0f" "$REFRESH")
+REPLAY_FPS=${REPLAY_FPS:-$REFRESH}
 
 [[ "$OVERLAY" == 0 ]] && export LD_PRELOAD=""
 
