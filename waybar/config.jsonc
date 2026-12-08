@@ -13,9 +13,9 @@
 		"format": "{name}",
 		"all-outputs": true,
 		"show-special": true,
-		// the lchat overlay parks on special:lchat while hidden (hypr/lchat.lua);
-		// a pill for it would give the hidden chat away
-		"ignore-workspaces": ["^special:lchat$"]
+		// the chat overlays park on special:lchat and special:iamb while hidden
+		// (hypr/overlay.lua); a pill for one would give the hidden chat away
+		"ignore-workspaces": ["^special:(lchat|iamb)$"]
 	},
 
 	"group/media": {

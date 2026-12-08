@@ -21,5 +21,27 @@ in
 
 	config = lib.mkIf config.dotfiles.work.enable {
 		home.packages = [ (pinSecretStore pkgs.element-desktop) ];
+
+		# The work Matrix in a terminal, shown as a corner overlay
+		# (hypr/hypr/iamb.lua). It keeps a session and keys of its own, apart
+		# from Element's: the first run asks for the password, and the new
+		# device is then verified from Element.
+		programs.iamb = {
+			enable = true;
+			settings = {
+				default_profile = "work";
+				profiles.work = {
+					user_id = "@vlad:matrix.app35.org.ua";
+					url = "https://matrix.app35.org.ua";
+				};
+				# A bell and nothing else: the overlay's terminal turns it into a
+				# popup with no room, sender or text in it (wezterm/iamb.lua).
+				settings.notifications = {
+					enabled = true;
+					via = "bell";
+					show_message = false;
+				};
+			};
+		};
 	};
 }
