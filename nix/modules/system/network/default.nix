@@ -29,6 +29,9 @@
 		before = [ "NetworkManager.service" ];
 		serviceConfig = {
 			Type = "oneshot";
+			# Without this the unit is "dead" once it has run, and every
+			# nixos-rebuild switch starts it again, cutting the wifi off.
+			RemainAfterExit = true;
 			ExecStart = "${pkgs.util-linux}/bin/rfkill block wlan";
 		};
 	};

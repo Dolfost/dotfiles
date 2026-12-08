@@ -5,8 +5,7 @@
 
 {
 	home-manager.users.${config.dotfiles.user}.programs.ssh.settings = {
-		"gitlab.priv.prod.app35.org.ua/ter/auf" = {
-			HostName = "gitlab.priv.prod.app35.org.ua/ter/auf";
+		"gitlab.priv.prod.app35.org.ua" = {
 			User = "git";
 			Port = 22;
 			IdentityFile = "~/.ssh/lab35-bitbucket";
