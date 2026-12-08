@@ -18,6 +18,25 @@ local hiders = {}
 
 local function target(win) return 'address:' .. win.address end
 
+-- Hidden overlays. `parked` holds the ones hidden since the last reload, as
+-- the workspace of a window moved a moment ago in the same key press may not
+-- have caught up; the workspace name covers the ones hidden before it.
+local parked = {}
+local function is_parked(w)
+	return parked[w.address]
+		or (classes[w.class] and w.workspace ~= nil and w.workspace.name == 'special:' .. w.class)
+end
+
+-- The open drawer, if any. An overlay's lot is not one: it got opened by an
+-- urgent focus or by a parked window that kept the focus, and is folded.
+local function fold_lot()
+	local sp = hl.get_active_special_workspace()
+	local name = sp and sp.name:match('^special:(.+)$')
+	if not name or not classes[name] then return sp end
+	hl.dispatch(hl.dsp.workspace.toggle_special(name))
+	return nil
+end
+
 -- o.class:  the window class the terminal is started with
 -- o.size:   { width, height }
 -- o.corner: 'top' (default) or 'bottom', both on the right
@@ -56,26 +75,43 @@ local function overlay(o)
 		place(win, win.monitor or hl.get_active_monitor())
 	end)
 
-	-- Park the window. `here` is the workspace it leaves: if the overlay had
-	-- the focus, the focus goes back to that workspace's previous window.
+	-- Park the window. `here` is the workspace it leaves. If the overlay had
+	-- the focus, the focus first goes to the window used last among those still
+	-- on screen here: a parked overlay that keeps the focus opens its lot and
+	-- cannot be cycled. Not `here.last_window`: with two overlays up that can
+	-- be the other one, already parked by the hide-all key.
 	local function park(win, here)
 		local t = target(win)
-		local focused = win.active
+		local back
+		if win.active then
+			for _, w in ipairs(hl.get_windows()) do
+				local ws = w.workspace
+				local on_screen = ws and not is_parked(w) and (ws.id == here.id
+					or (not here.special and w.pinned and not ws.special
+						and w.monitor and here.monitor and w.monitor.id == here.monitor.id))
+				if on_screen and w.address ~= win.address
+					and (not back or w.focus_history_id < back.focus_history_id) then
+					back = w
+				end
+			end
+			if back then hl.dispatch(hl.dsp.focus({ window = target(back) })) end
+		end
 		if win.pinned then hl.dispatch(hl.dsp.window.pin({ window = t })) end -- pinned refuses to move
 		hl.dispatch(hl.dsp.window.move({ workspace = PARK, window = t, silent = true }))
-		if not focused then return end
-		-- silent keeps focus on the parked window; give it back, but never to
-		-- another overlay: it may be parked too, and focusing it opens its lot
-		local back = here.last_window
-		if back and back.address ~= win.address and not classes[back.class] then
-			hl.dispatch(hl.dsp.focus({ window = target(back) }))
-		end
+		parked[win.address] = true
+		if not here.special then return fold_lot() end -- nothing else to focus: the lot opened with it
+		-- Out of a drawer the move is not silent: the lot opens in the drawer's
+		-- place. Open the drawer again, which closes the lot.
+		local sp = hl.get_active_special_workspace()
+		if sp and sp.id == here.id then return end
+		hl.dispatch(hl.dsp.workspace.toggle_special(here.name:match('^special:(.+)$')))
+		if back then hl.dispatch(hl.dsp.focus({ window = target(back) })) end
 	end
 
 	local function hide()
 		local win = hl.get_windows({ class = CLASS })[1]
 		if not win or (win.workspace and win.workspace.name == PARK) then return end
-		park(win, hl.get_active_special_workspace() or hl.get_active_workspace())
+		park(win, fold_lot() or hl.get_active_workspace())
 	end
 
 	local function toggle()
@@ -86,16 +122,13 @@ local function overlay(o)
 		-- An open drawer counts as "here": the overlay joins it as a plain
 		-- float, so focusing it does not collapse the drawer, and hiding returns
 		-- focus to a drawer window. Pinned only on regular workspaces.
-		local drawer = hl.get_active_special_workspace()
-		if drawer and drawer.name == PARK then -- the lot itself got opened (e.g. an urgent focus): fold it
-			hl.dispatch(hl.dsp.workspace.toggle_special(PARK:sub(#"special:" + 1)))
-			drawer = nil
-		end
+		local drawer = fold_lot()
 		local here = drawer or hl.get_active_workspace()
 		local shown = win.workspace ~= nil and win.monitor ~= nil and win.monitor.id == mon.id
 			and (win.workspace.id == here.id
 				or (not drawer and win.pinned and not win.workspace.special))
 		if not shown then
+			parked[win.address] = nil
 			if win.pinned then hl.dispatch(hl.dsp.window.pin({ window = t })) end -- pinned refuses to move
 			hl.dispatch(hl.dsp.window.move({ workspace = here.name, window = t }))
 			if not drawer then hl.dispatch(hl.dsp.window.pin({ window = t })) end

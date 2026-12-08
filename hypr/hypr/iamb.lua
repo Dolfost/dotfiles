@@ -5,7 +5,7 @@
 --
 -- New messages raise a bare "iamb" popup and nothing else (wezterm/iamb.lua),
 -- and only once iamb is running: nothing starts it but this key.
-require('hypr.overlay') {
+local iamb = require('hypr.overlay') {
 	class = 'iamb',
 	size = { 600, 400 },
 	corner = 'bottom',
@@ -15,3 +15,5 @@ require('hypr.overlay') {
 		.. " start --class iamb -- iamb"
 		.. " || notify-send iamb \"not installed on this host\"'",
 }
+
+iamb_toggle, iamb_hide = iamb.toggle, iamb.hide
