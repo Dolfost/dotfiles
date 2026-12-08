@@ -11,9 +11,9 @@ fi
 
 PATH="$PATH:$HOME/.local/bin"
 
-export HISTFILE="$HOME/.zsh_history"
-export HISTSIZE=10000
-export SAVEHIST=8000
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=10000
+SAVEHIST=8000
 
 export VISUAL='nvim'
 export EDITOR='nvim'
