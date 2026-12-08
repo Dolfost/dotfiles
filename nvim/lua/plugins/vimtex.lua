@@ -4,9 +4,14 @@ return {
 	enabled = true,
 
 	init = function()
-		vim.opt_local.spell = true
+		-- In TeX buffers only: `init` runs once at startup, where a plain
+		-- `opt_local` would hit the first window of whatever file was opened.
+		vim.api.nvim_create_autocmd('FileType', {
+			pattern = { 'tex', 'bib' },
+			callback = function() vim.opt_local.spell = true end,
+		})
 
-		vim.g.vimtex_view_method = 'skim'
+		vim.g.vimtex_view_method = vim.fn.has('mac') == 1 and 'skim' or 'zathura'
 		vim.g.vimtex_view_skim_reading_bar = true
 		vim.g.vimtex_view_skim_activate = false
 		vim.g.vimtex_view_skim_sync = true
@@ -147,7 +152,7 @@ return {
 							desc = "Status",
 							icon = {icon = '󱖫', color = 'purple'},
 						},
-						{ "<localleader>lG", "<plug>(vimtex-status-full)",
+						{ "<localleader>lG", "<plug>(vimtex-status-all)",
 							desc = "Full status",
 							icon = {icon = '󱖫', color = 'purple'},
 						},
@@ -242,7 +247,7 @@ return {
 							desc = "math environment",
 							icon = {icon = '󰿈', color = 'yellow'},
 						},
-						{ "tsb", "<plug>(vimtex-env-toggle-break)",
+						{ "tsb", "<plug>(vimtex-cmd-toggle-break)",
 							desc = "break",
 							icon = {icon = '󰿈', color = 'yellow'},
 						},
@@ -270,7 +275,7 @@ return {
 							icon = {icon = '󰅩', color = 'green'},
 							mode = 'nxi',
 						},
-						{ "]]", "<plug>(vimtex-close-delimeter)",
+						{ "]]", "<plug>(vimtex-delim-close)",
 							desc = "Close delimeter",
 							icon = {icon = '󰅩', color = 'green'},
 							mode = 'i',

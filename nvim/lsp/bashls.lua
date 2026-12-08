@@ -1,6 +1,6 @@
 return {
 	cmd = { "bash-language-server" },
-	filetypes = { "bash" },
+	filetypes = { "sh", "bash" }, -- shell scripts are "sh" to Neovim, whatever the shebang
 	capabilities = {
 		codeActionProvider = {
 			codeActionKinds = { "quickfix" },

@@ -1,4 +1,9 @@
-vim.lsp.enable({
+-- Only the servers installed on this machine: enabling one whose command is
+-- missing fills the LSP log with an error for every buffer of its filetype.
+vim.lsp.enable(vim.tbl_filter(function(name)
+	local cmd = vim.lsp.config[name].cmd
+	return type(cmd) ~= 'table' or vim.fn.executable(cmd[1]) == 1
+end, {
 	'rust_analyzer',
 	'lua_ls',
 	'clangd',
@@ -7,7 +12,7 @@ vim.lsp.enable({
 	'cmake',
 	'bashls',
 	-- 'html'
-})
+}))
 
 local grp = vim.api.nvim_create_augroup('my.lsp', {})
 local wk = require "which-key"

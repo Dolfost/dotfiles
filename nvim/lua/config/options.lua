@@ -34,8 +34,8 @@ vim.o.listchars = "tab:->"
 vim.o.exrc = true
 
 -- Replace grep with ripgrep
-vim.o.grepprg = 'rg\\ $*\\ --column\\ --no-heading'
-vim.o.grepformat = '%f:%l:%c%m,%l:%c%m'
+vim.o.grepprg = 'rg --vimgrep'
+vim.o.grepformat = '%f:%l:%c:%m'
 
 -- Disable netwr explorer
 vim.g.loaded_netrwPlugin = true
