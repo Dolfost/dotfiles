@@ -2,6 +2,9 @@
 Description=GitLab CE (self-hosted git service)
 After=network-online.target
 Wants=network-online.target
+# Its folders may be on a disk that mounts late: retry forever, see
+# immich-server.container.
+StartLimitIntervalSec=0
 
 [Container]
 ContainerName=gitlab
@@ -46,6 +49,7 @@ ShmSize=256m
 [Service]
 Environment="GITLAB_OMNIBUS_CONFIG=external_url 'http://localhost:8929'; gitlab_rails['gitlab_shell_ssh_port'] = 2224"
 Restart=on-failure
+RestartSec=5
 # First boot runs a full omnibus reconfigure (Postgres init, migrations) — slow
 # on the 2.5" HDD.
 TimeoutStartSec=900

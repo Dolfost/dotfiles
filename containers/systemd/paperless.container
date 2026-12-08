@@ -1,6 +1,9 @@
 [Unit]
 Description=Paperless-ngx document management server
 After=paperless-redis.service
+# Its folders may be on a disk that mounts late: retry forever, see
+# immich-server.container.
+StartLimitIntervalSec=0
 
 [Container]
 ContainerName=paperless
@@ -54,6 +57,7 @@ Environment=PAPERLESS_CSRF_TRUSTED_ORIGINS=https://paperless.faun-castor.ts.net
 
 [Service]
 Restart=on-failure
+RestartSec=5
 TimeoutStartSec=900
 
 [Install]

@@ -2,6 +2,9 @@
 Description=Jellyfin Media Server
 After=network-online.target
 Wants=network-online.target
+# Its folders may be on a disk that mounts late: retry forever, see
+# immich-server.container.
+StartLimitIntervalSec=0
 
 [Container]
 ContainerName=jellyfin
@@ -69,6 +72,7 @@ Environment=TZ=Europe/Kyiv
 
 [Service]
 Restart=on-failure
+RestartSec=5
 TimeoutStartSec=900
 
 [Install]
