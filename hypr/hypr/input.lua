@@ -214,15 +214,15 @@ hl.bind(l..'equal',     zoom(1.25),     { repeating = true })
 hl.bind(l..'minus',     zoom(1 / 1.25), { repeating = true })
 hl.bind(l..'BackSpace', zoom())
 
--- volume and screen brightness (repeating + locked). swayosd changes the
+-- volume and screen brightness (locked; the steps repeat, the mutes do not). swayosd changes the
 -- volume and shows it; plain wpctl where it is missing or its server is down
 local function osd(args, fallback)
 	return hl.dsp.exec_raw('command -v swayosd-client >/dev/null && swayosd-client '..args..' || '..fallback)
 end
 hl.bind('XF86AudioRaiseVolume',          osd('--output-volume +1 --max-volume 100', 'wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+'), { locked = true, repeating = true })
 hl.bind('XF86AudioLowerVolume',          osd('--output-volume -1',                  'wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-'),      { locked = true, repeating = true })
-hl.bind('XF86AudioMute',                 osd('--output-volume mute-toggle',         'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'),     { locked = true, repeating = true })
-hl.bind('XF86AudioMicMute',              osd('--input-volume mute-toggle',          'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'),   { locked = true, repeating = true })
+hl.bind('XF86AudioMute',                 osd('--output-volume mute-toggle',         'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'),     { locked = true })
+hl.bind('XF86AudioMicMute',              osd('--input-volume mute-toggle',          'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'),   { locked = true })
 hl.bind('XF86MonBrightnessUp',           hl.dsp.exec_raw(SCRIPTS..'brightness.sh inc'),  { locked = true, repeating = true })
 hl.bind('XF86MonBrightnessDown',         hl.dsp.exec_raw(SCRIPTS..'brightness.sh dec'),  { locked = true, repeating = true })
 hl.bind('SHIFT + XF86MonBrightnessUp',   hl.dsp.exec_raw(SCRIPTS..'brightness.sh max'),  { locked = true })

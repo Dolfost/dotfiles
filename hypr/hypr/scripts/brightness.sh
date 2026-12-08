@@ -5,7 +5,8 @@
 #
 # DDC is slow, so two things are kept in XDG_RUNTIME_DIR (gone at logout):
 # - which i2c bus each connector is on; `ddcutil detect` runs again by itself
-#   when the focused connector is not in the list (a monitor plugged in since);
+#   when the focused connector is not in the list (a monitor plugged in since)
+#   or was found without DDC more than a minute ago;
 # - the level each external monitor was last set to, so a keypress does not
 #   read it back first. It is trusted for a minute and then read from the
 #   monitor again, as its own buttons or the outage profile
@@ -70,11 +71,22 @@ eDP*|LVDS*|DSI*)
 *)
 	command -v ddcutil >/dev/null || exit 0
 	bus=$(bus_of "$mon")
-	if [ -z "$bus" ]; then
-		detect_buses
+	# Detect when the connector is new, and again when it had no DDC the last
+	# time and that was over a minute ago: a monitor that was asleep or just
+	# plugged in answers later. One detection at a time; the presses queued
+	# behind it find its result.
+	stale() { [ -z "$bus" ] || { [ "$bus" = - ] && [ -z "$(find "$cache" -mmin -1 2>/dev/null)" ]; }; }
+	if stale; then
+		exec 6>>"$cache.lock"
+		flock 6
 		bus=$(bus_of "$mon")
-		# still unknown to ddcutil: remember that, detection takes a while
-		[ -n "$bus" ] || { echo "$mon -" >> "$cache"; bus=-; }
+		if stale; then
+			detect_buses
+			bus=$(bus_of "$mon")
+			# unknown to ddcutil: remember that, detection takes a while
+			[ -n "$bus" ] || { echo "$mon -" >> "$cache"; bus=-; }
+		fi
+		exec 6>&-
 	fi
 	[ "$bus" != - ] || exit 0
 

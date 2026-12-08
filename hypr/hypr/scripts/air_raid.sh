@@ -131,9 +131,20 @@ out=$(jq -c --arg home "${HOME_REGION:-}" '
 ' <<<"$active") || unknown
 
 if [ "$mode" = toggle ]; then
-	notify-send -p -t 0 -a air-raid-menu \
-		"$(jq -r '.popup.summary' <<<"$out")" \
-		"$(jq -r '.popup.body' <<<"$out")" > "$menu_id_file"
+	# -w keeps notify-send alive until the popup is closed, by this key or any
+	# other way (a click, "clear all"); the ID file goes with it, so the next
+	# press opens the list instead of closing a popup that is no longer there.
+	# Unless a newer popup has taken the file over meanwhile.
+	(
+		notify-send -p -w -t 0 -a air-raid-menu \
+			"$(jq -r '.popup.summary' <<<"$out")" \
+			"$(jq -r '.popup.body' <<<"$out")" | {
+			read -r id
+			echo "$id" > "$menu_id_file"
+			cat >/dev/null
+			[ "$(cat "$menu_id_file" 2>/dev/null)" = "$id" ] && rm -f "$menu_id_file"
+		}
+	) >/dev/null 2>&1 &
 	exit 0
 fi
 
