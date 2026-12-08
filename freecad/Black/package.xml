@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1">
+  <name>Black</name>
+  <description>Near-black take on the FreeCAD Dark theme, from the dotfiles (freecad/Black)</description>
+  <version>1.0.0</version>
+  <maintainer email="none@localhost">vladyslav</maintainer>
+  <license>CC0-1.0</license>
+  <content>
+    <!-- Not a real workbench: FreeCAD only runs an addon's InitGui.py for a
+         workbench entry, and InitGui.py is what turns the toolbars monochrome. -->
+    <workbench>
+      <name>Black</name>
+      <subdirectory>./</subdirectory>
+    </workbench>
+    <preferencepack>
+      <name>Black</name>
+      <type>Theme</type>
+      <description>Apply on top of FreeCAD Dark: black 3D view, near-black panels, the terminal's cursor green as the accent.</description>
+      <version>1.0.0</version>
+      <tag>dark</tag>
+      <tag>background</tag>
+    </preferencepack>
+  </content>
+</package>

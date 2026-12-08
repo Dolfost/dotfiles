@@ -25,5 +25,14 @@
 			# manifold backend.
 			openscad-unstable
 		];
+
+		# FreeCAD rewrites its user.cfg on every exit, so the settings themselves
+		# cannot be linked. A preference pack can: this one sits in the addon
+		# directory, where FreeCAD lists it under Preferences > General, and is
+		# applied by hand once per machine. The directory is named after the
+		# version, so a 1.2 will want the path bumped. force: the link may
+		# already be there from a manual setup.
+		xdg.dataFile."FreeCAD/v1-1/Mod/Black" =
+			config.lib.dotfiles.link "freecad/Black" // { force = true; };
 	};
 }
