@@ -54,6 +54,14 @@ in
 
 	networking.interfaces.enp7s0.wakeOnLan.enable = true;
 
+	# Names ending in .local resolve for every program, not only for
+	# avahi-resolve: the work GitLab is https://labvault.local, a name its
+	# machine announces itself (~/data/job/labvault).
+	services.avahi = {
+		enable = true;
+		nssmdns4 = true;
+	};
+
 	networking.networkmanager.ensureProfiles.profiles = {
 		wired = {
 			connection = {
@@ -64,14 +72,19 @@ in
 			};
 			ipv4 = {
 				method = "auto";
-				# .7 first: the primary address is what the laptop sends to the radio's
+				# a segment without a DHCP server (the field: the laptop and the board on
+				# a switch or a transparent radio) must not fail the profile: with the
+				# timeout at infinity the static addresses below come up at once and
+				# DHCP keeps trying beside them (2026-12-10: the 45 s default failed the
+				# profile and took the lab addresses with it; jet4 was unreachable)
+				dhcp-timeout = 2147483647;
+				# .68 first: the primary address is what the laptop sends to the radio's
 				# ground unit from, and the unit delivers its TID / video to the address
-				# that last talked to it on 14550 (the vendor test left .7 there, .68 was
-				# the earlier value; docs/radio-link.md in auf)
-				address1 = "192.168.144.7/24";
+				# that last talked to it on 14550 (docs/radio-link.md in auf). The vendor
+				# test's .7 was dropped on 2026-12-10: nothing on the boards used it.
+				address1 = "192.168.144.68/24";
 				address2 = "192.168.144.117/24";
 				address3 = "10.0.0.5/24";
-				address4 = "192.168.144.68/24";
 				# the SIYI cameras' own subnet beside the lab LAN (auf docs/radio-link.md:
 				# zr10_c .26, the second ZR10 .27; jet2 is .5) so the laptop reaches them
 				# directly, the air unit's ONVIF scan does not

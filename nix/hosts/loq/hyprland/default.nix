@@ -14,8 +14,24 @@
 			})
 			hl.monitor({
 				output = "HDMI-A-3", mode = "1920x1080@60",
-				position = "1920x0", scale = 1
+				position = "3000x0", scale = 1
 			})
+			-- The portable ViewSonic stands on its side, on USB-C; matched by
+			-- description because the DP-n name depends on the port.
+			hl.monitor({
+				output = "desc:ViewSonic Corporation VA1655-FHD WMM231740270",
+				mode = "preferred", position = "1920x0", scale = 1,
+				transform = 3,
+			})
+			-- Dwindle splits a wide window side by side, so a tall screen never
+			-- gets past two rows. Scrolling downwards stacks full-width rows
+			-- instead, four to a screen; scrolling is used nowhere else, so the
+			-- global row height is this monitor's alone.
+			hl.workspace_rule({
+				workspace = "m[desc:ViewSonic Corporation VA1655-FHD WMM231740270]",
+				layout = "scrolling", layout_opts = { direction = "down" },
+			})
+			hl.config({ scrolling = { column_width = 0.25 } })
 			hl.device({
 				name = "logitech-g102-lightsync-gaming-mouse",
 				sensitivity = -0.3,

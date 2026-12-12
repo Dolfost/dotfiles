@@ -67,6 +67,16 @@ let
 		mac = {
 			syncthing_id = "46KBBNV-OAK4LJA-2FX7BNV-EIXWRIW-XTLQSTM-PE4GJB5-EPIV33Q-64B5BQ7";
 		};
+		# The work GitLab: a laptop at the office, a NixOS of its own from its
+		# own repository (~/data/job/labvault), not a host of this flake. The
+		# only account on it is admin. The office hands it whatever address
+		# DHCP has, so on that LAN it goes by the name it announces. GitLab
+		# itself is svc:labvault (modules/user/ssh has that block).
+		labvault = {
+			ts_ipv4 = "100.98.31.30";
+			user = "admin";
+			lan_host = "labvault.local";
+		};
 	};
 in
 {
