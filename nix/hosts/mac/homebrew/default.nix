@@ -55,9 +55,8 @@
 			"mpv" "rmpc" "carla"
 			# Linux VMs (pmbootstrap for tissot lives in one)
 			"lima"
-			# Services. syncthing runs as Homebrew's launchd agent (`brew
-			# services`); tailscale is the CLI beside the app.
-			"syncthing" "tailscale"
+			# The CLI beside the Tailscale app
+			"tailscale"
 		];
 
 		casks = [

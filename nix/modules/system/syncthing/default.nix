@@ -1,8 +1,9 @@
 # Syncthing, wired up from the fleet facts (../../../facts.nix). The folder
-# topology lives here once; a host imports this module and maps the folders it
-# carries to local paths via dotfiles.syncthing.folders. Devices are every
-# machine in facts with a syncthing_id, dialed directly over the tailnet when
-# the address is known (phones and the mac fall back to discovery).
+# topology lives once, in ./fleet.nix; a host imports this module and maps the
+# folders it carries to local paths via dotfiles.syncthing.folders. Devices
+# are every machine in facts with a syncthing_id. (The Mac has no NixOS
+# module to import: hosts/mac/syncthing feeds the same fleet.nix to
+# home-manager's.)
 #
 # overrideDevices/overrideFolders are on: devices and folders added through the
 # web GUI are wiped on the next rebuild - this file is the source of truth.
@@ -15,8 +16,8 @@
 #
 #   1. Record the id in facts.nix as the machine's syncthing_id (plus its
 #      ts_ipv4 once it joins the tailnet).
-#   2. Add the machine's name to the members lists in the topology below for
-#      whichever folders it should carry.
+#   2. Add the machine's name to the members lists in the topology in
+#      ./fleet.nix for whichever folders it should carry.
 #   3. Create nix/hosts/<name>/syncthing/default.nix mapping those folders to
 #      local paths, importing this module - same shape as loq's.
 #   4. Store its secrets in nix/secrets.yaml: the two pem files as
@@ -29,30 +30,15 @@
 { config, lib, pkgs, ... }:
 
 let
-	facts = import ../../../facts.nix;
 	me = config.networking.hostName;
 	user = config.dotfiles.user;
-
-	topology = {
-		books    = { id = "n9zmf-v33nw"; members = [ "aorus" "loq" "rodin" "mac" ]; };
-		obsidian = { id = "qqank-em9du"; members = [ "aorus" "loq" "rodin" "mac" "tissot" "stick" ]; };
-		guitar   = { id = "fuck2-fuck2"; members = [ "aorus" "mac" "loq" ]; };
-		avatars  = { id = "fuck1-fuck1"; members = [ "aorus" "rodin" "mac" "loq" "tissot" "stick" ]; };
-		sync  = { id = "fuck3-fuck3"; members = [ "aorus" "rodin" "mac" "loq" "tissot" "stick" ]; };
-		maps     = { id = "uq9w8-ex5kk"; members = [ "aorus" "rodin" "mac" "loq" ]; };
-	};
-
-	peers = lib.filterAttrs
-		(name: machine: name != me && machine ? syncthing_id)
-		facts.hosts;
-
-	paths = config.dotfiles.syncthing.folders;
+	fleet = import ./fleet.nix { inherit lib me; };
 in
 {
 	options.dotfiles.syncthing.folders = lib.mkOption {
 		type = lib.types.attrsOf lib.types.str;
 		default = { };
-		description = "Folder name (a key of the topology above) -> local path on this host.";
+		description = "Folder name (a key of the topology in ./fleet.nix) -> local path on this host.";
 	};
 	options.dotfiles.syncthing.identityFromSops = lib.mkOption {
 		type = lib.types.bool;
@@ -64,13 +50,6 @@ in
 	};
 
 	config = {
-		assertions = [{
-			assertion = lib.all
-				(name: topology ? ${name} && lib.elem me topology.${name}.members)
-				(lib.attrNames paths);
-			message = "dotfiles.syncthing.folders on ${me} names a folder this host is not a member of (see the topology in modules/system/syncthing).";
-		}];
-
 		services.syncthing = {
 			enable = true;
 			inherit user;
@@ -89,19 +68,8 @@ in
 			overrideFolders = true;
 
 			settings = {
-				devices = lib.mapAttrs (name: machine: {
-					id = machine.syncthing_id;
-					addresses =
-						lib.optional (machine ? ts_ipv4) "tcp://${machine.ts_ipv4}:22000"
-						++ [ "dynamic" ];
-				}) peers;
-
-				folders = lib.mapAttrs (name: path: {
-					inherit (topology.${name}) id;
-					inherit path;
-					label = name;
-					devices = lib.filter (member: peers ? ${member}) topology.${name}.members;
-				}) paths;
+				inherit (fleet) devices;
+				folders = fleet.folders config.dotfiles.syncthing.folders;
 
 				# The tailnet already authenticates and encrypts the transport;
 				# the password (pushed by syncthing-gui-auth below) is just a

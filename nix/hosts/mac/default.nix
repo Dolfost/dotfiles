@@ -14,8 +14,7 @@
 # After that `sudo darwin-rebuild switch`, from anywhere.
 #
 # Not managed here, and left as they were set up by hand: the hostname
-# (dmac), Tailscale (the app) and syncthing (Homebrew's service, with the
-# identity facts.nix records).
+# (dmac) and Tailscale (the app).
 { config, pkgs, inputs, ... }:
 
 let
@@ -27,6 +26,7 @@ in
 		../../modules/system/home
 		./homebrew
 		./ssh
+		./syncthing
 	];
 
 	nixpkgs.hostPlatform = "aarch64-darwin";
