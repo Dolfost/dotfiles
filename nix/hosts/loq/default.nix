@@ -55,12 +55,17 @@ in
 	networking.interfaces.enp7s0.wakeOnLan.enable = true;
 
 	# Names ending in .local resolve for every program, not only for
-	# avahi-resolve: the work GitLab is https://labvault.local, a name its
-	# machine announces itself (~/data/job/labvault).
+	# avahi-resolve: the work machine announces its own (~/data/job/labvault),
+	# gitlab.labvault.local and files.labvault.local.
 	services.avahi = {
 		enable = true;
 		nssmdns4 = true;
 	};
+	# Those have three parts, which nss-mdns turns down unless a list says
+	# what it may look up. With the list there, the part count is not checked.
+	# (Not a '' string: nix leaves the tabs in, and the lines must start at
+	# the first column.)
+	environment.etc."mdns.allow".text = ".local.\n.local\n";
 
 	networking.networkmanager.ensureProfiles.profiles = {
 		wired = {

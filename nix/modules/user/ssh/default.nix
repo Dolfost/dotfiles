@@ -85,6 +85,12 @@ in
 				IdentityFile = "~/.ssh/gitlab";
 				IdentitiesOnly = "yes";
 			};
+			# The same GitLab on the office LAN, the name its clone URLs carry.
+			"gitlab.labvault.local" = {
+				User = "gitlab";
+				IdentityFile = "~/.ssh/gitlab";
+				IdentitiesOnly = "yes";
+			};
 		};
 	};
 }
