@@ -2,6 +2,13 @@
 
 Оновлення мережі: нові сервіси, зміни, планові роботи. Свіже - зверху.
 
+## 2026-12-16
+
+- До [Navidrome](services/navidrome.md) додано новий гурт - HELL:ON
+  (запорізький метал, у бібліотеці записаний як Hell:on): альбоми Hunt,
+  Once Upon a Chaos..., Scythian Stamm і Shaman та спліт із Pripjat
+  A Glimpse Beyond. Усе у FLAC.
+
 ## 2026-11-29
 
 - До [Navidrome](services/navidrome.md) додано 40 релізів, усе у FLAC.
