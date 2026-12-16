@@ -12,6 +12,14 @@ in
 
 	sops.secrets."wg_skypulse/loq_key" = { };
 
+	# Fast DDS speaks on 7400 + 250 x <ROS domain> .. +249 (default.nix opens
+	# domains 0-2); the fleet grew past that: jet3 on domain 3 (skypulse2) and
+	# j104 on domain 4 (2026-12-16: the station discovered it from its beacon
+	# and then saw none of its nodes - `ros2 node list` on domain 4 showed
+	# only the station itself while domain 2 listed j1's). Domains 3-9.
+	networking.firewall.allowedUDPPortRanges = [
+		{ from = 8150; to = 9899; }
+	];
 	networking.firewall.allowedUDPPorts = [
 		5600    # radio video output (RTP) -> ground app: the air unit's first static URL
 		wg_port # wireguard through the radio's TID
