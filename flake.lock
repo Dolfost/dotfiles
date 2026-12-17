@@ -497,11 +497,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796374251,
-        "narHash": "sha256-3Bon1vVuto+tJbnv9JgeZ8gge3M5GZGkhWSqVIwq280=",
+        "lastModified": 1797501311,
+        "narHash": "sha256-M+NjxBu/wV1zGMNPuAqp8Uf7SY+nFwUnQbfGE7BYVXY=",
         "owner": "Dolfost",
         "repo": "ssh-chat",
-        "rev": "5c4b921d9214706ee3ab5f34e3cdfef8a0f47605",
+        "rev": "71ae61bbf14128bafecced0388c2ca82ddb94e42",
         "type": "github"
       },
       "original": {

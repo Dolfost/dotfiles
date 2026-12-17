@@ -18,6 +18,9 @@
 # * Ctrl+Y copies the picked message, or the last one, to the clipboard
 #   through the terminal (OSC 52): the main wezterm config has no mouse
 #   selection.
+# * --timestamp and --timezone: the time in front of every message from the
+#   start, in a named zone. Upstream has it per user only (/timestamp, off on
+#   join) and takes a fixed UTC offset, which is wrong half the year.
 #
 # nixpkgs has no service for it, so this is the service: a hardened
 # DynamicUser unit, a server host key generated once into /var/lib/ssh-chat
@@ -179,6 +182,25 @@ in
 				text, "discreet" a bare "lchat" that leaves no history, "off" none.
 			'';
 		};
+		timestamp = lib.mkOption {
+			type = lib.types.enum [ "off" "time" "datetime" ];
+			default = "off";
+			description = ''
+				Time in front of every message, for everyone who joins: "time" is
+				15:04, "datetime" has the date too. `/timestamp` still changes it
+				for oneself.
+			'';
+		};
+		timezone = lib.mkOption {
+			type = lib.types.nullOr lib.types.str;
+			default = config.time.timeZone;
+			defaultText = lib.literalExpression "config.time.timeZone";
+			example = "Europe/Kyiv";
+			description = ''
+				Whose clock those timestamps show, as an IANA name; UTC when null.
+				The room history in the journal stays in UTC either way.
+			'';
+		};
 		nick = lib.mkOption {
 			type = lib.types.str;
 			default = "vlad";
@@ -270,7 +292,9 @@ in
 					# notifier.
 					"--log -"
 					"--verbose"
+					"--timestamp ${cfg.timestamp}"
 				]
+				++ lib.optional (cfg.timezone != null) "--timezone ${cfg.timezone}"
 				++ lib.optional (cfg.admins != [ ]) "--admin ${admins}"
 				++ lib.optional (cfg.whitelist != [ ]) "--allowlist ${whitelist}");
 				Restart = "on-failure";

@@ -5,6 +5,8 @@
 
 	dotfiles.ssh-chat = {
 		port = 14159;
+		# Kyiv time, the system's zone (modules/system/locale).
+		timestamp = "time";
 		claude = {
 			enable = true;
 			web = true;
