@@ -1,0 +1,127 @@
+/* Near-black Inkscape, linked to ~/.config/inkscape/ui/user.css
+ * (nix/modules/user/media), which Inkscape loads on top of the GTK theme.
+ * Meant for: Preferences > Interface > Theming with the Adwaita theme, "Use
+ * dark theme" and "Use symbolic icons" on - the icons are monochrome that way.
+ *
+ * Adwaita compiles its colors into the rules, so redefining the named colors
+ * is not enough (that only reaches Inkscape's own CSS, which does use them):
+ * the surfaces are overridden rule by rule below.
+ */
+
+@define-color theme_bg_color #0c0c0c;
+@define-color theme_base_color #060606;
+@define-color theme_fg_color #c8c8c8;
+@define-color theme_text_color #c8c8c8;
+@define-color theme_selected_bg_color #2f6b45;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_bg_color #0a0a0a;
+@define-color insensitive_fg_color #6e6e6e;
+@define-color insensitive_base_color #080808;
+@define-color theme_unfocused_bg_color #0c0c0c;
+@define-color theme_unfocused_base_color #060606;
+@define-color theme_unfocused_fg_color #c8c8c8;
+@define-color theme_unfocused_text_color #c8c8c8;
+@define-color theme_unfocused_selected_bg_color #2f6b45;
+@define-color theme_unfocused_selected_fg_color #ffffff;
+@define-color borders #1c1c1c;
+@define-color unfocused_borders #1c1c1c;
+
+/* panels */
+window, dialog, .background, headerbar, .titlebar, menubar, toolbar, .toolbar,
+statusbar, popover, popover.background, menu, .menu, .context-menu,
+notebook, notebook > header, notebook > stack, stack, paned, scrolledwindow,
+viewport, frame, expander, list, actionbar, searchbar, infobar, box, grid {
+	background-color: #0c0c0c;
+	background-image: none;
+	color: #c8c8c8;
+	border-color: #1c1c1c;
+	box-shadow: none;
+	text-shadow: none;
+}
+
+/* fields and lists */
+entry, spinbutton, textview, textview text, treeview.view, .view, iconview,
+flowbox, list.view, columnview {
+	background-color: #060606;
+	background-image: none;
+	color: #c8c8c8;
+	border-color: #1c1c1c;
+	box-shadow: none;
+}
+spinbutton entry, spinbutton button, combobox entry {
+	background-color: #060606;
+}
+
+/* buttons */
+button, combobox button, notebook > header tab, switch, switch slider,
+scale trough, progressbar trough, treeview.view header button {
+	background-color: #121212;
+	background-image: none;
+	color: #c8c8c8;
+	border-color: #1c1c1c;
+	box-shadow: none;
+	text-shadow: none;
+	-gtk-icon-shadow: none;
+}
+toolbar button, .toolbar button, menubar > menuitem, button.flat {
+	background-color: transparent;
+	border-color: transparent;
+}
+button:hover, notebook > header tab:hover, menubar > menuitem:hover,
+menu menuitem:hover, .menu menuitem:hover, popover modelbutton:hover,
+toolbar button:hover, .toolbar button:hover, button.flat:hover {
+	background-color: #1e1e1e;
+}
+button:checked, button:active, notebook > header tab:checked,
+toolbar button:checked, .toolbar button:checked, button.flat:checked {
+	background-color: #262626;
+	color: #ffffff;
+}
+button:disabled, entry:disabled, spinbutton:disabled, label:disabled {
+	color: #6e6e6e;
+}
+
+/* lines */
+separator, paned > separator, .separator {
+	background-color: #1c1c1c;
+	background-image: none;
+	color: #1c1c1c;
+}
+scrollbar, scrollbar trough {
+	background-color: #060606;
+	border-color: #0c0c0c;
+}
+scrollbar slider {
+	background-color: #3a3a3a;
+}
+tooltip, tooltip.background {
+	background-color: #121212;
+	color: #c8c8c8;
+	border-color: #1c1c1c;
+}
+
+/* the one color: selection, in the cursor green of wezterm/colors.lua, darkened */
+*:selected, selection, entry selection, textview text selection,
+treeview.view:selected, row:selected, flowboxchild:selected,
+scale highlight, progressbar progress, switch:checked {
+	background-color: #2f6b45;
+	color: #ffffff;
+}
+
+/* rulers: the strip, the stretch that marks the page, the selection marker */
+#InkRuler, .dark #InkRuler, .bright #InkRuler {
+	background-color: #0c0c0c;
+	color: #808080;
+}
+.dark #InkRuler.page, .bright #InkRuler.page {
+	color: #1c1c1c;
+}
+.dark #InkRuler.selection.border, .bright #InkRuler.selection.border {
+	color: #52ad70;
+}
+
+/* The symbolic icons keep three accent colors (green, orange, red parts of
+ * the tool icons); paint those like the rest of the icon. */
+*, image, .symbolic image, *:not(.rawstyle) > image {
+	-gtk-icon-palette: success #c8c8c8, warning #c8c8c8, error #c8c8c8;
+}
