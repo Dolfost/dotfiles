@@ -42,6 +42,10 @@ ssh -p 2222 dtissot 'cat ~/data/wiki/devices/aorus.md'
   is (what stands where, what is plugged into what). Tag `place`.
 - `notes/<topic>.md`: anything else worth keeping (network plan, power
   budget, plans to buy).
+- `expenses/<YYYY-MM>.md`: the month's spending, written by `receipts
+  report` from Paperless (the receipts skill). Tag `expenses`. Never edit
+  these by hand: correct the document in Paperless and the page is
+  rewritten.
 
 File names are lowercase with hyphens. A page's name is its path without
 `.md`, and that is how pages link to each other: `[[devices/aorus]]`,

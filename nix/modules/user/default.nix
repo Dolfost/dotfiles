@@ -27,6 +27,7 @@ in
 		./media
 		./music
 		./watchlist
+		./receipts
 		./audio
 		./openrgb
 		./power

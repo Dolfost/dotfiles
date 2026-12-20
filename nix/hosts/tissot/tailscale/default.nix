@@ -7,7 +7,9 @@
 # certificates on the tailnet, as on aorus (hosts/aorus/services): ntfy is
 # https://ntfy.<tailnet>, Pi-hole's web UI https://pihole.<tailnet>, the
 # guide https://docs.<tailnet> (services/docs.nix), the homelab wiki
-# https://wiki.<tailnet> (services/wiki.nix), and
+# https://wiki.<tailnet> (services/wiki.nix), the document archive
+# https://paperless.<tailnet> (services/paperless.nix), the expenses
+# dashboard https://fava.<tailnet> (services/ledger.nix), and
 # https://dash.<tailnet> is Elamon's page (power/elamon.nix): elamond serves
 # it over HTTPS with a certificate of its own, which only loopback sees, so
 # serve does not check it. The service itself is made in the admin console;
@@ -54,6 +56,8 @@ in
 		(serve "pihole" "http://127.0.0.1:8080")
 		(serve "docs" "http://127.0.0.1:8090")
 		(serve "wiki" "http://127.0.0.1:${toString config.services.silverbullet.listenPort}")
+		(serve "paperless" "http://127.0.0.1:${toString config.services.paperless.port}")
+		(serve "fava" "http://127.0.0.1:${toString config.dotfiles.ledger.port}")
 		(serve "dash" "https+insecure://127.0.0.1:${toString config.services.elamond.settings.port}")
 	];
 }

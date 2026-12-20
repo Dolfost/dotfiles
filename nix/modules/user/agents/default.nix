@@ -64,6 +64,11 @@ in
 	# wiki reads and edits the homelab wiki on tissot (hosts/tissot/services/
 	# wiki.nix) over ssh.
 	home.file.".claude/skills/wiki" = link "claude/skills/wiki";
+	# receipts files a scan in Paperless on tissot (shop, date, amount,
+	# category) with the `receipts` command of modules/user/receipts. The
+	# timer that starts sessions with it is on tissot, which links the skill
+	# itself (hosts/tissot/services/receipts.nix).
+	home.file.".claude/skills/receipts" = link "claude/skills/receipts";
 
 	# Hermes on Linux only. Its flake pins one hash for the pnpm store all its
 	# frontends install from (nix/pnpm-deps-hash), and on macOS the store

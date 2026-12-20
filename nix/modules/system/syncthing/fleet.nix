@@ -17,6 +17,14 @@ let
 		avatars  = { id = "fuck1-fuck1"; members = [ "aorus" "rodin" "mac" "loq" "tissot" "stick" ]; };
 		sync  = { id = "fuck3-fuck3"; members = [ "aorus" "rodin" "mac" "loq" "tissot" "stick" ]; };
 		maps     = { id = "uq9w8-ex5kk"; members = [ "aorus" "rodin" "mac" "loq" ]; };
+		# Paperless on tissot (hosts/tissot/services/paperless.nix). scans is
+		# its inbox: a scan saved on the phone is imported there and then
+		# disappears from both ends. paperless-backup is the nightly export.
+		scans            = { id = "paperless-scans"; members = [ "rodin" "tissot" ]; };
+		paperless-backup = { id = "paperless-backup"; members = [ "tissot" "aorus" ]; };
+		# The money ledger behind Fava on tissot (hosts/tissot/services/ledger.nix):
+		# a copy off the phone of what was entered by hand.
+		ledger           = { id = "ledger"; members = [ "tissot" "aorus" ]; };
 	};
 
 	# Every other machine in facts with a syncthing_id.

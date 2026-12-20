@@ -44,13 +44,13 @@ in
 		./jellyfin.nix
 		./navidrome.nix
 		./immich.nix
-		./paperless.nix
 		./gitlab.nix
 		./crafty.nix
 		./nicotine.nix
 		./elaread.nix
 		./stickpile.nix
 		./watchlist.nix
+		./receipts.nix
 	];
 
 	options.dotfiles.serve = lib.mkOption {

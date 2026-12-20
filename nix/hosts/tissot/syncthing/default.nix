@@ -14,5 +14,10 @@
 		avatars  = "/home/vladyslav/data/avatars";
 		books    = "/home/vladyslav/storage/books";
 		guitar   = "/home/vladyslav/storage/guitar";
+		# Paperless's inbox and its nightly export (../services/paperless.nix).
+		scans            = "/home/vladyslav/data/paperless/consume";
+		paperless-backup = "/home/vladyslav/storage/paperless-backup";
+		# The ledger Fava shows (../services/ledger.nix).
+		ledger           = "/home/vladyslav/data/ledger";
 	};
 }

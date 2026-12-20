@@ -12,5 +12,9 @@
 		guitar = "/home/vladyslav/data/guitar";
 		sync = "/home/vladyslav/data/sync";
 		maps = "/home/vladyslav/data/maps";
+		# The nightly export of Paperless on tissot, a second copy off the phone.
+		paperless-backup = "/storage/2.5/media/paperless-backup";
+		# The money ledger behind Fava on tissot, a copy.
+		ledger = "/home/vladyslav/data/ledger";
 	};
 }

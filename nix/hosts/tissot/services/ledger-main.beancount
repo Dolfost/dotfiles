@@ -1,0 +1,21 @@
+;; The ledger Fava shows. This file is yours: income and anything else
+;; entered by hand goes here, by Fava's "Add transaction" or by editing.
+;; The receipts come from Paperless through the include; do not edit that
+;; file, it is rewritten.
+
+option "title" "Money"
+option "operating_currency" "UAH"
+
+include "receipts.beancount"
+
+2000-01-01 open Income:Salary
+2000-01-01 open Income:Gifts
+2000-01-01 open Income:Other
+2000-01-01 open Equity:Opening-Balances
+
+;; Income is money into the wallet from an income account:
+;;
+;; 2026-12-05 * "Employer" "Salary for November"
+;;   Assets:Wallet    30000.00 UAH
+;;   Income:Salary
+

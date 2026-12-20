@@ -7,5 +7,8 @@
 		./ntfy.nix
 		./docs.nix
 		./wiki.nix
+		./paperless.nix
+		./receipts.nix
+		./ledger.nix
 	];
 }
