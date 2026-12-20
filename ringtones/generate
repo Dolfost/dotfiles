@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# generate - synthesize the notification tones in this directory with ffmpeg.
+#
+# One soft voice for all of them, so that none stands out; they differ only in
+# the shape of the phrase, which is what tells the apps apart:
+#
+#   soft-sms       E5 C5      two notes falling
+#   soft-telegram  C5 G5      two notes rising
+#   soft-discord   D5 D5      one note twice
+#   soft-gmail     D5         one note
+#   soft-calendar  C5 E5 G5   three notes climbing
+#   soft-signal    G5 E5 C5   three notes falling
+#   soft-whatsapp  E5 G5 E5   up and back
+#   soft-viber     E5 C5 E5   down and back
+#   soft-element   C5 G5 G5   one note, then a higher one twice
+#   soft-ntfy      A4 A5      an octave leap
+#   soft-default   A4 G4      two low notes falling; every other app
+#
+# A note is a sine with a trace of its octave, swelling in over ~20 ms (no
+# click) and dying away exponentially; everything above 2.5 kHz is cut. The
+# notes sit at 390-790 Hz: high enough for a phone speaker, well under the
+# 2-4 kHz band that makes a tone piercing.
+#
+# The .ogg files are committed; rerun this only to change them. apply-phone
+# puts them on the phone.
+set -eu
+cd "$(dirname "$0")"
+
+# tone NAME FREQ:START:AMPLITUDE...
+tone() {
+	local name=$1 expr= last=0 note f s a
+	shift
+	for note; do
+		IFS=: read -r f s a <<<"$note"
+		expr+="${expr:++}gte(t,$s)*$a*exp(-(t-$s)/0.25)*(1-exp(-max(t-$s,0)/0.02))"
+		expr+="*(sin(2*PI*$f*(t-$s))+0.1*exp(-(t-$s)/0.05)*sin(2*PI*2*$f*(t-$s)))"
+		last=$s
+	done
+	# 1.2 s after the last note starts, the final 0.4 s of it faded out.
+	ffmpeg -y -loglevel error -f lavfi \
+		-i "aevalsrc='$expr':s=48000:d=$(awk "BEGIN { print $last + 1.2 }")" \
+		-af "lowpass=f=2500,afade=t=out:st=$(awk "BEGIN { print $last + 0.8 }"):d=0.4,pan=stereo|c0=c0|c1=c0" \
+		-c:a libvorbis -q:a 6 "$name.ogg"
+}
+
+tone soft-sms      659.26:0:0.45 523.25:0.2:0.4
+tone soft-telegram 523.25:0:0.42 783.99:0.2:0.38
+tone soft-discord  587.33:0:0.42 587.33:0.22:0.36
+tone soft-gmail    587.33:0:0.5
+tone soft-calendar 523.25:0:0.38 659.26:0.18:0.36 783.99:0.36:0.34
+tone soft-signal   783.99:0:0.38 659.26:0.18:0.36 523.25:0.36:0.36
+tone soft-whatsapp 659.26:0:0.4 783.99:0.18:0.36 659.26:0.36:0.36
+tone soft-viber    659.26:0:0.4 523.25:0.18:0.38 659.26:0.36:0.36
+tone soft-element  523.25:0:0.4 783.99:0.24:0.34 783.99:0.42:0.3
+tone soft-ntfy     440:0:0.48 880:0.2:0.36
+tone soft-default  440:0:0.5 392:0.25:0.42

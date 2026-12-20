@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# apply-phone - put the tones on the phone over adb and assign them.
+#
+#   soft-default   the system notification sound: every app without its own
+#   soft-sms       Google Messages, incoming messages
+#   soft-telegram  Telegram, the default private, group and channel sounds
+#   soft-discord   Discord, messages, direct messages and reactions
+#   soft-gmail     Gmail, the mail of every account
+#   soft-calendar  Google Calendar, events and tasks
+#   soft-signal    Signal, messages
+#   soft-whatsapp  WhatsApp, private and group messages
+#   soft-viber     Viber, messages and mentions
+#   soft-element   Element X, the noisy notifications
+#   soft-ntfy      ntfy, default, high and max priority
+#
+# The default is a plain system setting. A notification channel's sound is
+# not: without root nothing sets it from a shell, so this walks the Settings
+# screens instead - channel page, Sound, "Choose local ringtone", "Audio
+# files", the file, Apply, OK - finding each control by its label in a
+# uiautomator dump. That is HyperOS's (POCO X7 Pro, Android 16) Themes picker
+# in English; on another ROM or language the labels differ and a step times
+# out without changing anything.
+#
+# The phone must be unlocked and stay on. Safe to rerun: a channel that already
+# has its tone is skipped. Rerun after an app makes new channels (a new Gmail
+# account, Telegram after its own sound settings change).
+set -eu
+cd "$(dirname "$0")"
+
+sh() { adb shell "$@"; }
+
+# Every labelled node on screen: text, content description, bounds.
+dump() {
+	sh 'uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml' |
+		tr '>' '\n' |
+		sed -nE 's/.*<node.* text="([^"]*)".* content-desc="([^"]*)".* bounds="([^"]*)".*/\1\t\2\t\3/p' |
+		awk -F'\t' '$1 != "" || $2 != ""'
+}
+
+# Bounds of the first node labelled $1, searching only after a node labelled
+# $2 when that is given.
+bounds() {
+	dump | awk -F'\t' -v t="$1" -v after="${2:-}" '
+		after != "" && ($1 == after || $2 == after) { after = ""; next }
+		after == "" && ($1 == t || $2 == t) { print $3; exit }'
+}
+
+tap_at() {
+	local x1 y1 x2 y2
+	read -r x1 y1 x2 y2 <<<"${1//[^0-9]/ }"
+	sh input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
+# Tap the node labelled $1 (after the one labelled $2), waiting for it to appear.
+tap() {
+	local b=
+	for _ in 1 2 3 4 5 6 7 8; do
+		b=$(bounds "$@")
+		[ -n "$b" ] && break
+	done
+	[ -n "$b" ] || { echo "apply-phone: no \"$1\" on screen" >&2; return 1; }
+	tap_at "$b"
+}
+
+# Tap Apply on the row of "My ringtones" named exactly $1, scrolling down the
+# list to it. Fails when the list has no such row.
+pick() {
+	local b
+	for _ in 1 2 3 4 5 6 7 8; do
+		[ -n "$(bounds "My ringtones")" ] && break
+	done
+	for _ in 1 2 3 4 5 6 7 8; do
+		b=$(bounds Apply "$1")
+		[ -n "$b" ] && { tap_at "$b"; return; }
+		sh input swipe 600 2000 600 1100 300
+	done
+	return 1
+}
+
+# The tone the open channel page shows next to Sound.
+current() {
+	dump | awk -F'\t' '$1 == "Sound" { getline; print $1; exit }'
+}
+
+# channel PACKAGE CHANNEL_ID TONE
+channel() {
+	local pkg=$1 id=$2 tone=$3 now=
+	# Leftover picker screens from an interrupted run would swallow the intent.
+	sh 'am force-stop com.android.thememanager; am force-stop com.android.settings'
+	sh "am start -a android.settings.CHANNEL_NOTIFICATION_SETTINGS \
+		--es android.provider.extra.APP_PACKAGE $pkg \
+		--es android.provider.extra.CHANNEL_ID '$id'" >/dev/null
+	for _ in 1 2 3 4 5; do
+		now=$(current)
+		[ -n "$now" ] && break
+	done
+	if [ "$now" != "$tone" ]; then
+		tap Sound
+		# The picker keeps a list of the files once picked through it. Picking a
+		# file again would add a copy of it (soft-sms_2, under
+		# Ringtones/ThemeManager) and point the channel at the copy, so take the
+		# tone from that list, and pick the file only when it is not there yet:
+		# the first pick uses the file in Notifications itself.
+		tap "Pre-installed ringtones"
+		if ! pick "$tone"; then
+			sh input keyevent KEYCODE_BACK
+			tap "Choose local ringtone"
+			tap "Audio files"
+			tap "$tone.ogg"
+			tap Apply "My ringtones"
+		fi
+		tap OK
+		for _ in 1 2 3 4 5; do
+			[ "$(current)" = "$tone" ] && break
+		done
+		[ "$(current)" = "$tone" ] || { echo "apply-phone: $pkg $id did not take $tone" >&2; return 1; }
+	fi
+	echo "$pkg $id: $tone"
+}
+
+# Ids of PACKAGE's channels matching the extended regex. Apps leave deleted
+# channels behind; those have no settings page.
+channels() {
+	sh dumpsys notification | awk -v pkg="$1" '
+		/AppSettings: / { app = $2 }
+		app == pkg && /NotificationChannel\{/ && !/mDeleted=true/' |
+		sed -nE "s/.*mId='([^']*)'.*/\1/p" | grep -E "$2" | sort -u
+}
+
+adb get-state >/dev/null
+
+sh mkdir -p /sdcard/Notifications
+adb push soft-*.ogg /sdcard/Notifications/ >/dev/null 2>&1
+for f in soft-*.ogg; do
+	sh "content call --uri content://media/ --method scan_file --arg /storage/emulated/0/Notifications/$f" >/dev/null
+done
+
+id=$(sh "content query --uri content://media/external/audio/media --projection _id \
+	--where \"_data='/storage/emulated/0/Notifications/soft-default.ogg'\"" | sed -nE 's/.*_id=([0-9]+).*/\1/p')
+[ -n "$id" ] || { echo "apply-phone: soft-default.ogg is not in the media store" >&2; exit 1; }
+sh "settings put system notification_sound 'content://0@media/external_primary/audio/media/$id?title=soft-default&canonical=1'"
+echo "system default: soft-default"
+
+channel com.google.android.apps.messaging bugle_default_channel soft-sms
+for id in messages directMessages reactions; do
+	channel com.discord "$id" soft-discord
+done
+# One mail channel per account.
+channels com.google.android.gm '^\^nc_1_mail_' | while read -r id; do
+	channel com.google.android.gm "$id" soft-gmail </dev/null
+done
+for id in REMINDERS TASKS OVERDUE_TASKS; do
+	channel com.google.android.calendar "$id" soft-calendar
+done
+channel org.thoughtcrime.securesms messages_1 soft-signal
+# WhatsApp and Viber number their channels anew when their own settings change.
+channels com.whatsapp '^(individual|group)_chat_defaults_[0-9]+$' | while read -r id; do
+	channel com.whatsapp "$id" soft-whatsapp </dev/null
+done
+channels com.viber.voip '^00[12]_(messages|mentions)_' | while read -r id; do
+	channel com.viber.voip "$id" soft-viber </dev/null
+done
+channel io.element.android.x DEFAULT_NOISY_NOTIFICATION_CHANNEL_ID_V2_v1 soft-element
+for id in ntfy ntfy-high ntfy-max; do
+	channel io.heckel.ntfy "$id" soft-ntfy
+done
+# Telegram names its channels by a hash of its own settings; the in-app
+# (_ia_) and silent ones keep no sound. Chats with their own channel follow
+# their kind's.
+channels org.telegram.messenger '^0channel_(private|groups|channels)_[0-9a-f]+_-?[0-9]+$' | while read -r id; do
+	channel org.telegram.messenger "$id" soft-telegram </dev/null
+done
+
+sh 'am force-stop com.android.thememanager; am force-stop com.android.settings'
