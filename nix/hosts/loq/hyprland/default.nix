@@ -12,9 +12,11 @@
 				output = "eDP-1", mode = "1920x1080@165",
 				position = "0x0", scale = 1
 			})
+			-- auto-right, not a fixed 3000x0: that left a 1080 px gap the cursor
+			-- could not cross whenever the ViewSonic between them was unplugged.
 			hl.monitor({
 				output = "HDMI-A-3", mode = "1920x1080@60",
-				position = "3000x0", scale = 1
+				position = "auto-right", scale = 1
 			})
 			-- The portable ViewSonic stands on its side, on USB-C; matched by
 			-- description because the DP-n name depends on the port.
