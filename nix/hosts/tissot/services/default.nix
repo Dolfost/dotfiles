@@ -10,5 +10,6 @@
 		./paperless.nix
 		./receipts.nix
 		./ledger.nix
+		./mi-unlock.nix
 	];
 }
